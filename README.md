@@ -2,7 +2,15 @@
 
 对课程演示系统的 1:1 复刻：问答前端 + 后台管理，全栈本地部署，知识库底座为 AnythingLLM + Ollama（向量库 LanceDB），台账落在 MySQL。
 
-项目当前位置：`D:\OneDrive\桌面\RAG项目`（桌面可直接打开）。
+**技术栈**：Spring Boot 3.4 / JDK 17+ / MySQL 8.0 / AnythingLLM / Ollama（`qwen2.5:7b` + `qllama/bge-small-zh-v1.5`）/ Vue3 + Vite + Element Plus / ECharts
+
+**快速开始**
+1. 安装 JDK 17+、MySQL 8.0、Ollama、AnythingLLM 桌面版；
+2. 复制 `config/local.env.example` 为 `config/local.env`，填入自己的数据库密码和 AnythingLLM API Key（该文件已被 `.gitignore` 排除，不会上传）；
+3. 执行 `hlk-server/sql/schema.sql` 建库，或参考「三、启动与停止」；
+4. 双击 `start-all.bat`，问答页 `http://localhost:3000/index.html`，后台 `http://localhost:5100/hlk/dashboard`。
+
+> 不想手动配环境，可以使用单独打包的「一键部署包」：解压后双击 `一键部署.bat`，脚本自动检测并引导安装依赖。
 
 ## 一、目录结构
 
