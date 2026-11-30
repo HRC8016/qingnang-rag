@@ -4,11 +4,71 @@
 
 **技术栈**：Spring Boot 3.4 / JDK 17+ / MySQL 8.0 / AnythingLLM / Ollama（`qwen2.5:7b` + `qllama/bge-small-zh-v1.5`）/ Vue3 + Vite + Element Plus / ECharts
 
-**快速开始**
-1. 安装 JDK 17+、MySQL 8.0、Ollama、AnythingLLM 桌面版；
-2. 复制 `config/local.env.example` 为 `config/local.env`，填入自己的数据库密码和 AnythingLLM API Key（该文件已被 `.gitignore` 排除，不会上传）；
-3. 执行 `hlk-server/sql/schema.sql` 建库，或参考「三、启动与停止」；
-4. 双击 `start-all.bat`，问答页 `http://localhost:3000/index.html`，后台 `http://localhost:5100/hlk/dashboard`。
+## 界面预览
+
+| 智能问答（含 Live2D 鲸鱼娘） | 后台知识库管理（127 篇文档） |
+| --- | --- |
+| ![问答页](docs/preview/chat.png) | ![后台知识库](docs/preview/admin-kb.png) |
+
+![中医药知识图谱大屏](docs/preview/graph.png)
+
+## 其他人如何运行本项目
+
+### 一、环境要求
+
+| 组件 | 版本 | 用途 |
+| --- | --- | --- |
+| JDK | 17 及以上 | 运行 Spring Boot 后端 |
+| MySQL | 8.0 | 业务台账（库名 `hlk_kb`） |
+| Ollama | 最新版 | 本地大模型推理 |
+| AnythingLLM | 桌面版 | 知识库管理与向量检索（LanceDB） |
+| Node.js | 18+（可选） | 仅修改前端源码时需要 |
+
+Ollama 需要拉取以下模型（首次下载较慢）：
+
+```powershell
+ollama pull qwen2.5:7b                  # 对话模型，约 4.7 GB
+ollama pull qllama/bge-small-zh-v1.5    # 中文向量模型，512 维
+ollama pull qwen2.5vl:3b                # 图片理解，可选，仅图片问答需要
+```
+
+### 二、运行步骤
+
+1. **获取代码**
+
+   ```powershell
+   git clone https://github.com/HRC8016/qingnang-rag.git
+   cd qingnang-rag
+   ```
+
+   不装 Git 也可以在仓库页面点 `Code` → `Download ZIP`，解压即可。
+
+2. **填配置**：把 `config/local.env.example` 复制为 `config/local.env`，填入**自己的** MySQL 密码和 AnythingLLM API Key。
+
+   - API Key 在 AnythingLLM 的 `Settings → API Keys` 里生成；
+   - 密码含特殊字符时建议用引号包起来。
+
+3. **建数据库**：执行 `hlk-server/sql/schema.sql`。
+
+   > 该脚本是 **DROP 重建**，本机已有同名库 `hlk_kb` 会被清空，执行前请确认。
+
+4. **建知识库**：打开 AnythingLLM，新建工作区（建议按 我的工作区 / 高血压 / 糖尿病 / 冠心病 分四个），把 `知识库源文档/` 下的 127 篇文档上传并向量化。**跳过这步，问答能启动但答不出内容。**
+
+5. **启动**：双击 `start-all.bat`，会拉起后端、后台、问答页、语音四个窗口。
+
+   - 问答页 http://localhost:3000/index.html
+   - 后台 http://localhost:5100/hlk/dashboard
+   - 后端接口 http://localhost:8080/api/kb
+
+6. **停止**：双击 `stop-all.bat`，释放 8080 / 5100 / 3000 / 3002 端口。
+
+### 三、常见问题
+
+- **端口被占用**：8080、5100、3000、3002 任一被占都会起不来，先关掉冲突程序，或改 `config/local.env` 里的端口。
+- **后台打不开、问答页正常**：`hlk-admin/dist` 已随仓库提供，不装 Node 也能预览；要改前端源码才需要 `cd hlk-admin && npm install && npm run dev`。
+- **问答提示知识库连接失败**：检查 AnythingLLM 是否已启动、API Key 是否正确、工作区名称与 `config/local.env` 是否一致。
+- **图片问答提示模型未安装**：执行 `ollama pull qwen2.5vl:3b`。
+- **首次回答很慢**：模型首次加载需要几十秒，属正常现象。
 
 > 不想手动配环境，可以使用单独打包的「一键部署包」：解压后双击 `一键部署.bat`，脚本自动检测并引导安装依赖。
 
