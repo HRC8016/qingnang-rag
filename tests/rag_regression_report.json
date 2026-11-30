@@ -1,0 +1,569 @@
+{
+  "generated_at": "2026-11-22T15:38:27",
+  "endpoint": "http://127.0.0.1:8080/api/kb/rag/retrieve",
+  "total": 24,
+  "passed": 24,
+  "failed": 0,
+  "results": [
+    {
+      "id": "hypertension-syndromes",
+      "name": "高血压辨证分型",
+      "query": "高血压的中医辨证分型有哪些",
+      "slugs": [
+        "a1ddc048-70aa-4666-aefb-06addc502c39"
+      ],
+      "status": 200,
+      "count": 7,
+      "elapsed_seconds": 1.146,
+      "top_titles": [
+        "肝阳上亢证的高血压辨识与调护.txt",
+        "高血压中成药的辨证选用与常见误区.txt",
+        "气血两虚证的高血压辨识与调护.txt",
+        "高血压中医病名源流与病位认识.txt",
+        "瘀血阻窍证的高血压辨识与调护.txt"
+      ],
+      "workspaces": [
+        "高血压知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "diabetes-syndromes",
+      "name": "糖尿病辨证分型",
+      "query": "糖尿病的中医辨证分型有哪些",
+      "slugs": [
+        "0cc1fca1-f21e-49a8-93e2-7522501ca513"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.124,
+      "top_titles": [
+        "阴阳两虚型糖尿病的辨识与调护.txt",
+        "糖尿病前期脾瘅的中医干预.txt",
+        "糖尿病中成药的辨证选用与低血糖风险.txt",
+        "气阴两虚型糖尿病的辨识与调护.txt",
+        "血瘀脉络型糖尿病的辨识与调护.txt"
+      ],
+      "workspaces": [
+        "糖尿病知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "coronary-syndromes",
+      "name": "冠心病胸痹辨证",
+      "query": "冠心病胸痹的中医辨证分型有哪些",
+      "slugs": [
+        "c23fae9e-00e6-4fb6-ad0b-19ad5f03b7d2"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.128,
+      "top_titles": [
+        "心血瘀阻型冠心病的辨识与调护.txt",
+        "胸痹病名源流与阳微阴弦病机.txt",
+        "寒凝心脉型冠心病的辨识与冬季防护.txt",
+        "气滞血瘀型冠心病的辨识与情志调护.txt",
+        "气阴两虚型冠心病的辨识与调护.txt"
+      ],
+      "workspaces": [
+        "冠心病知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "hypertension-diet",
+      "name": "高血压食疗",
+      "query": "高血压患者适合吃什么食疗方",
+      "slugs": [
+        "a1ddc048-70aa-4666-aefb-06addc502c39"
+      ],
+      "status": 200,
+      "count": 9,
+      "elapsed_seconds": 0.13,
+      "top_titles": [
+        "中医高血压食疗调养方.txt",
+        "气血两虚型高血压的食疗与进补边界.txt",
+        "瘀血型高血压的食疗与用药安全.txt",
+        "肝阳上亢型高血压的食疗搭配.txt",
+        "阴虚型高血压的食疗与作息配合.txt"
+      ],
+      "workspaces": [
+        "高血压知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "diabetes-neuropathy-acupoint",
+      "name": "糖尿病周围神经病变穴位",
+      "query": "糖尿病周围神经病变可以按哪些穴位",
+      "slugs": [
+        "0cc1fca1-f21e-49a8-93e2-7522501ca513"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.125,
+      "top_titles": [
+        "糖尿病周围神经病变的症状与中医外治.txt",
+        "糖尿病针灸取穴与安全边界.txt",
+        "中药熏洗在糖尿病周围神经病变中的辅助应用.txt",
+        "血瘀脉络型糖尿病的辨识与调护.txt",
+        "糖尿病艾灸的适用人群与禁忌.txt"
+      ],
+      "workspaces": [
+        "糖尿病知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "cross-source-hypertension-diabetes",
+      "name": "高血压合并糖尿病跨库检索",
+      "query": "高血压合并糖尿病应该注意什么",
+      "slugs": [
+        "a1ddc048-70aa-4666-aefb-06addc502c39",
+        "0cc1fca1-f21e-49a8-93e2-7522501ca513"
+      ],
+      "status": 200,
+      "count": 12,
+      "elapsed_seconds": 0.268,
+      "top_titles": [
+        "高血压合并糖尿病的中西医管理要点.txt",
+        "糖尿病合并高血压的协同管理.txt",
+        "糖尿病合并冠心病的中西医管理.txt",
+        "高血压合并慢性肾病的中医用药安全.txt",
+        "高血压合并冠心病的中西医调护重点.txt"
+      ],
+      "workspaces": [
+        "糖尿病知识库",
+        "高血压知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "source-filter-only-hypertension",
+      "name": "知识源过滤不串库",
+      "query": "糖尿病的中医辨证分型有哪些",
+      "slugs": [
+        "a1ddc048-70aa-4666-aefb-06addc502c39"
+      ],
+      "status": 200,
+      "count": 8,
+      "elapsed_seconds": 0.108,
+      "top_titles": [
+        "高血压合并糖尿病的中西医管理要点.txt",
+        "高血压中成药的辨证选用与常见误区.txt",
+        "肝阳上亢证的高血压辨识与调护.txt",
+        "高血压中医病名源流与病位认识.txt",
+        "痰湿中阻证的高血压辨识与调护.txt"
+      ],
+      "workspaces": [
+        "高血压知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "symptom-expansion",
+      "name": "症状型提问的中医扩展",
+      "query": "血压高，头晕耳鸣，口苦",
+      "slugs": [
+        "a1ddc048-70aa-4666-aefb-06addc502c39"
+      ],
+      "status": 200,
+      "count": 9,
+      "elapsed_seconds": 0.159,
+      "top_titles": [
+        "高血压中医病名源流与病位认识.txt",
+        "中医高血压食疗调养方.txt",
+        "阴虚阳亢证的高血压辨识与调护.txt",
+        "肾精不足证的高血压辨识与调护.txt",
+        "气血两虚证的高血压辨识与调护.txt"
+      ],
+      "workspaces": [
+        "高血压知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "hypertension-acupoints",
+      "name": "高血压穴位按摩",
+      "query": "高血压可以按摩哪些穴位来辅助降压",
+      "slugs": [
+        "a1ddc048-70aa-4666-aefb-06addc502c39"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.135,
+      "top_titles": [
+        "太冲穴按摩辅助平稳情绪的实操方法.txt",
+        "曲池穴按摩与清热降压的辅助应用.txt",
+        "耳穴压豆在高血压辅助调护中的用法.txt",
+        "老年高血压的中医特点与安全调护.txt",
+        "吴茱萸穴位贴敷的适用证与皮肤安全.txt"
+      ],
+      "workspaces": [
+        "高血压知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "hypertension-drug-interaction",
+      "name": "降压药与中药相互作用",
+      "query": "降压药和中药、保健品一起服用要注意什么",
+      "slugs": [
+        "a1ddc048-70aa-4666-aefb-06addc502c39"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.135,
+      "top_titles": [
+        "降压药与中药、保健品的相互作用.txt",
+        "中药药枕辅助改善高血压睡眠.txt",
+        "高血压中成药的辨证选用与常见误区.txt",
+        "高血压合并糖尿病的中西医管理要点.txt",
+        "高血压合并慢性肾病的中医用药安全.txt"
+      ],
+      "workspaces": [
+        "高血压知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "hypertension-crisis",
+      "name": "高血压危象识别与急救",
+      "query": "高血压危象有哪些表现，家庭如何急救",
+      "slugs": [
+        "a1ddc048-70aa-4666-aefb-06addc502c39"
+      ],
+      "status": 200,
+      "count": 7,
+      "elapsed_seconds": 0.102,
+      "top_titles": [
+        "高血压危象的识别与家庭急救原则.txt",
+        "肝阳上亢证的高血压辨识与调护.txt",
+        "家庭血压监测的规范操作.txt",
+        "高血压中医病名源流与病位认识.txt",
+        "中医高血压食疗调养方.txt"
+      ],
+      "workspaces": [
+        "高血压知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "hypertension-coronary",
+      "name": "高血压合并冠心病调护",
+      "query": "高血压合并冠心病日常怎么调护",
+      "slugs": [
+        "a1ddc048-70aa-4666-aefb-06addc502c39"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.096,
+      "top_titles": [
+        "高血压合并冠心病的中西医调护重点.txt",
+        "高血压合并糖尿病的中西医管理要点.txt",
+        "阴虚阳亢证的高血压辨识与调护.txt",
+        "中医高血压食疗调养方.txt",
+        "冲任失调型女性高血压的中医调护.txt"
+      ],
+      "workspaces": [
+        "高血压知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "diabetes-hypoglycemia",
+      "name": "糖尿病低血糖识别与急救",
+      "query": "糖尿病低血糖怎么识别和急救",
+      "slugs": [
+        "0cc1fca1-f21e-49a8-93e2-7522501ca513"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.109,
+      "top_titles": [
+        "低血糖的识别、急救与中医预防.txt",
+        "老年糖尿病的中医特点与安全调护.txt",
+        "糖尿病足的早期识别与分级护理.txt",
+        "糖尿病合并冠心病的中西医管理.txt",
+        "糖尿病中成药的辨证选用与低血糖风险.txt"
+      ],
+      "workspaces": [
+        "糖尿病知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "diabetes-foot-care",
+      "name": "糖尿病足识别与泡脚禁忌",
+      "query": "糖尿病足早期怎么识别，泡脚要注意什么",
+      "slugs": [
+        "0cc1fca1-f21e-49a8-93e2-7522501ca513"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.125,
+      "top_titles": [
+        "糖尿病足的早期识别与分级护理.txt",
+        "糖尿病足的中医护理与泡脚禁忌.txt",
+        "糖尿病周围神经病变的症状与中医外治.txt",
+        "血瘀脉络型糖尿病的辨识与调护.txt",
+        "中药熏洗在糖尿病周围神经病变中的辅助应用.txt"
+      ],
+      "workspaces": [
+        "糖尿病知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "diabetes-kidney-diet",
+      "name": "糖尿病肾病饮食与蛋白",
+      "query": "糖尿病肾病患者饮食怎么保护肾功能",
+      "slugs": [
+        "0cc1fca1-f21e-49a8-93e2-7522501ca513"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.12,
+      "top_titles": [
+        "糖尿病肾病的饮食与中医调护.txt",
+        "糖尿病患者的蛋白质摄入与肾功能保护.txt",
+        "糖尿病患者的水果选择与加餐策略.txt",
+        "糖尿病主食定量与低GI搭配.txt",
+        "气阴两虚型糖尿病的食疗与黄芪用法.txt"
+      ],
+      "workspaces": [
+        "糖尿病知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "diabetes-moxibustion",
+      "name": "糖尿病艾灸针灸取穴",
+      "query": "糖尿病可以做艾灸或针灸吗，取哪些穴位",
+      "slugs": [
+        "0cc1fca1-f21e-49a8-93e2-7522501ca513"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.103,
+      "top_titles": [
+        "糖尿病针灸取穴与安全边界.txt",
+        "糖尿病艾灸的适用人群与禁忌.txt",
+        "糖尿病周围神经病变的症状与中医外治.txt",
+        "糖尿病足的早期识别与分级护理.txt",
+        "血瘀脉络型糖尿病的辨识与调护.txt"
+      ],
+      "workspaces": [
+        "糖尿病知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "coronary-angina-emergency",
+      "name": "心绞痛家庭识别与急救",
+      "query": "心绞痛发作时家庭如何识别和急救",
+      "slugs": [
+        "c23fae9e-00e6-4fb6-ad0b-19ad5f03b7d2"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.096,
+      "top_titles": [
+        "心绞痛发作的家庭识别与急救流程.txt",
+        "稳定型心绞痛与不稳定型心绞痛的识别.txt",
+        "冠心病中成药与急救药的正确使用.txt",
+        "寒凝心脉型冠心病的辨识与冬季防护.txt",
+        "气滞血瘀型冠心病的辨识与情志调护.txt"
+      ],
+      "workspaces": [
+        "冠心病知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "coronary-stent-rehab",
+      "name": "冠心病支架术后运动康复",
+      "query": "冠心病支架术后怎么做运动康复",
+      "slugs": [
+        "c23fae9e-00e6-4fb6-ad0b-19ad5f03b7d2"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.104,
+      "top_titles": [
+        "支架术后运动康复的三阶段安排.txt",
+        "八段锦与太极拳在冠心病康复中的用法.txt",
+        "冠脉搭桥术后的中医调护与康复.txt",
+        "冠心病心脏康复五大处方.txt",
+        "冠心病合并心力衰竭的中医调护.txt"
+      ],
+      "workspaces": [
+        "冠心病知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "coronary-acupoints",
+      "name": "冠心病胸闷穴位按摩",
+      "query": "冠心病胸闷心慌可以按哪些穴位",
+      "slugs": [
+        "c23fae9e-00e6-4fb6-ad0b-19ad5f03b7d2"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.093,
+      "top_titles": [
+        "内关穴按摩缓解胸闷心慌的实操.txt",
+        "冠心病穴位贴敷的适用与皮肤安全.txt",
+        "气滞血瘀型冠心病的辨识与情志调护.txt",
+        "气阴两虚型冠心病的辨识与调护.txt",
+        "冠心病中成药与急救药的正确使用.txt"
+      ],
+      "workspaces": [
+        "冠心病知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "general-constitution-qi",
+      "name": "气虚体质日常调护",
+      "query": "气虚体质的人平时怎么调护",
+      "slugs": [
+        "7935b779-3c87-4e99-ac72-1e1d2fd997ea"
+      ],
+      "status": 200,
+      "count": 10,
+      "elapsed_seconds": 0.096,
+      "top_titles": [
+        "气虚质人群的日常调护.txt",
+        "阳虚质人群的日常调护.txt",
+        "气郁质人群的日常调护.txt",
+        "阴虚质人群的日常调护.txt",
+        "痰湿质人群的日常调护.txt"
+      ],
+      "workspaces": [
+        "我的工作区"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "general-food-medicine",
+      "name": "药食同源与食疗边界",
+      "query": "食疗和药疗有什么区别，药食同源怎么理解",
+      "slugs": [
+        "7935b779-3c87-4e99-ac72-1e1d2fd997ea"
+      ],
+      "status": 200,
+      "count": 6,
+      "elapsed_seconds": 0.1,
+      "top_titles": [
+        "药食同源目录与食疗不等于药疗的边界.txt",
+        "中医药慢病知识库2.txt",
+        "中医药慢病知识库.txt",
+        "中医药慢病知识库.txt",
+        "中医药慢病知识库2.txt"
+      ],
+      "workspaces": [
+        "我的工作区"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "cross-three-chronic",
+      "name": "三库共同管理问题",
+      "query": "高血压、糖尿病、冠心病患者日常管理有哪些共同注意事项",
+      "slugs": [
+        "a1ddc048-70aa-4666-aefb-06addc502c39",
+        "0cc1fca1-f21e-49a8-93e2-7522501ca513",
+        "c23fae9e-00e6-4fb6-ad0b-19ad5f03b7d2"
+      ],
+      "status": 200,
+      "count": 12,
+      "elapsed_seconds": 0.309,
+      "top_titles": [
+        "冠心病合并糖尿病的中西医管理.txt",
+        "糖尿病合并冠心病的中西医管理.txt",
+        "高血压合并糖尿病的中西医管理要点.txt",
+        "糖尿病合并高血压的协同管理.txt",
+        "高血压合并冠心病的中西医调护重点.txt"
+      ],
+      "workspaces": [
+        "冠心病知识库",
+        "糖尿病知识库",
+        "高血压知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "cross-diabetes-coronary",
+      "name": "糖尿病合并冠心病跨库",
+      "query": "糖尿病合并冠心病怎么一起调护",
+      "slugs": [
+        "0cc1fca1-f21e-49a8-93e2-7522501ca513",
+        "c23fae9e-00e6-4fb6-ad0b-19ad5f03b7d2"
+      ],
+      "status": 200,
+      "count": 12,
+      "elapsed_seconds": 0.221,
+      "top_titles": [
+        "糖尿病合并冠心病的中西医管理.txt",
+        "冠心病合并糖尿病的中西医管理.txt",
+        "冠心病合并心力衰竭的中医调护.txt",
+        "糖尿病合并高血压的协同管理.txt",
+        "气阴两虚型冠心病的辨识与调护.txt"
+      ],
+      "workspaces": [
+        "冠心病知识库",
+        "糖尿病知识库"
+      ],
+      "failures": [],
+      "passed": true
+    },
+    {
+      "id": "hypertension-noisy-query",
+      "name": "带标点噪声的提问",
+      "query": "高血压！！？血压高头晕耳鸣口苦怎么办",
+      "slugs": [
+        "a1ddc048-70aa-4666-aefb-06addc502c39"
+      ],
+      "status": 200,
+      "count": 9,
+      "elapsed_seconds": 0.135,
+      "top_titles": [
+        "中医高血压食疗调养方.txt",
+        "阴虚阳亢证的高血压辨识与调护.txt",
+        "高血压中医病名源流与病位认识.txt",
+        "晨峰血压与夜间血压的中医调护.txt",
+        "气血两虚证的高血压辨识与调护.txt"
+      ],
+      "workspaces": [
+        "高血压知识库"
+      ],
+      "failures": [],
+      "passed": true
+    }
+  ]
+}

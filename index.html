@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>青囊智答 · 中医慢病知识库</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Microsoft YaHei","微软雅黑",-apple-system,sans-serif; }
+  body { background:#fff; height:100vh; display:flex; flex-direction:column; color:#333; }
+
+  /* ================= 顶部导航 ================= */
+  .header { height:64px; padding:0 36px; border-bottom:1px solid #f0f0f0; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+  .header-left { display:flex; align-items:center; gap:10px; }
+  .logo { width:28px; height:28px; background:#1677ff; border-radius:4px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:bold; font-size:13px; }
+  .header-title { font-size:16px; font-weight:500; }
+  .header-right { display:flex; align-items:center; gap:22px; font-size:14px; }
+  .kb-status { padding:4px 12px; background:#f2f4f7; color:#7a8494; border-radius:20px; font-size:13px; display:flex; align-items:center; gap:6px; transition:background .2s, color .2s; }
+  .kb-status::before { content:""; width:6px; height:6px; background:#a0a8b5; border-radius:50%; }
+  .kb-status.ok { background:#e6f7ec; color:#16a34a; }
+  .kb-status.ok::before { background:#16a34a; }
+  .kb-status.warn { background:#fff4e5; color:#b26a00; }
+  .kb-status.warn::before { background:#e09a27; }
+  .kb-status.off { background:#fdecec; color:#d4380d; }
+  .kb-status.off::before { background:#e5484d; }
+  .nav-link { cursor:pointer; color:#555; }
+  .nav-link:hover { color:#1677ff; }
+  .ctx-badge {
+    display:inline-flex; align-items:center; gap:4px;
+    padding:3px 9px; border-radius:10px;
+    background:#f0f7ff; color:#1677ff; font-size:11.5px;
+    border:1px solid #cfe4ff;
+  }
+  .ctx-badge.off { background:#f5f6f8; color:#9aa4b2; border-color:#e5e7eb; }
+  .ctx-restore-tip {
+    text-align:center; color:#8c96a5; font-size:12px;
+    margin:4px 0 14px;
+  }
+
+  /* ================= 聊天区 ================= */
+  .chat-container { flex:1; overflow-y:auto; padding:18px 20px 20px; }
+  .chat-wrapper { max-width:820px; margin:0 auto; }
+
+  /* ---------- 欢迎卡片（空白态） ---------- */
+  .welcome-card { max-width:820px; margin:4px auto 0; background:#fff; border-radius:18px; box-shadow:0 6px 26px rgba(24,42,84,.07); padding:24px 30px 20px; }
+  .wc-head { display:flex; gap:16px; align-items:flex-start; }
+  .wc-avatar { width:58px; height:58px; border-radius:14px; background:#f8fbff; border:1px solid #eef3fb; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; }
+  .wc-avatar img { width:100%; height:100%; object-fit:cover; border-radius:13px; display:block; }
+  .wc-main { flex:1; min-width:0; }
+  .wc-badge { display:inline-flex; align-items:center; padding:3px 11px; background:#eef5ff; color:#2f6fed; border-radius:20px; font-size:12px; line-height:1.6; }
+  .wc-title { font-size:23px; font-weight:700; color:#1a1a1a; margin:8px 0 10px; letter-spacing:.5px; }
+  .wc-desc { font-size:13.5px; color:#5f6672; line-height:1.85; }
+  .wc-desc .dim { color:#a0a7b3; }
+
+  .wc-try { display:flex; align-items:center; gap:7px; font-size:13.5px; color:#606773; margin:20px 0 12px; }
+  .wc-try svg { width:15px; height:15px; }
+  .wc-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .wc-chip { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 16px; border:1px solid #eceff3; border-radius:10px; font-size:13.5px; color:#39404b; cursor:pointer; background:#fff; transition:.18s; text-align:left; }
+  .wc-chip:hover { border-color:#c9dcff; background:#f7faff; color:#2f6fed; }
+  .wc-chip svg { width:15px; height:15px; flex-shrink:0; opacity:.55; }
+  .wc-chip:hover svg { opacity:1; }
+
+  .wc-pills { display:flex; gap:12px; margin-top:20px; flex-wrap:wrap; }
+  .wc-pill { display:inline-flex; align-items:center; gap:6px; padding:6px 15px; background:#f3f8ff; color:#3d6fd8; border:1px solid transparent; border-radius:20px; font-size:12.5px; line-height:1.5; cursor:pointer; transition:.18s; font-family:inherit; outline:none; }
+  .wc-pill:hover { background:#e6f0ff; border-color:#c9dcff; color:#1f5fd0; }
+  .wc-pill:active { transform:translateY(1px); }
+  .wc-pill:focus-visible { border-color:#9cc2ff; }
+  .wc-pill.off { background:#f3f5f8; color:#8b96a5; border-color:#e4e8ee; }
+  .wc-pill.off:hover { background:#eef1f5; color:#6d7887; border-color:#dbe1e9; }
+  .wc-pill.on { background:#e8f7ee; color:#188a4a; border-color:#bfe7ce; }
+  .wc-pill.on:hover { background:#dcf3e5; color:#14763f; border-color:#a9dcc0; }
+  .wc-pill svg { width:14px; height:14px; }
+
+  /* 轻提示 */
+  .toast { position:fixed; left:50%; bottom:118px; transform:translateX(-50%) translateY(12px); background:rgba(28,38,58,.92); color:#fff; padding:9px 18px; border-radius:8px; font-size:13px; opacity:0; transition:.24s ease; pointer-events:none; z-index:1200; white-space:nowrap; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ---------- 消息 ---------- */
+  .message-item { margin-bottom:32px; display:flex; gap:12px; align-items:flex-start; }
+  .message-item.user { justify-content:flex-end; }
+  .ai-avatar { width:30px; height:30px; background:#fff; border:1px solid #e3ecff; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:3px; position:relative; box-shadow:0 2px 7px rgba(47,111,237,.08); }
+  .ai-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+  .ai-avatar.thinking::after {
+    content:""; position:absolute; inset:-4px; border-radius:50%;
+    border:2px solid rgba(47,111,237,.16); border-top-color:#2f6fed; border-right-color:#82b6ff;
+    animation:aiSpin .85s linear infinite; pointer-events:none;
+  }
+  @keyframes aiSpin { to { transform:rotate(360deg); } }
+  .user-bubble { max-width:65%; background:#1677ff; color:#fff; padding:9px 15px; border-radius:10px; font-size:14px; line-height:1.6; word-break:break-word; }
+  .ai-text { flex:1; line-height:1.8; font-size:14.5px; color:#222; word-break:break-word; }
+  .ai-text h4 { font-size:15px; font-weight:600; margin:18px 0 8px; }
+  .ai-text h4:first-child { margin-top:0; }
+  .answer-md > p { margin:7px 0; }
+  .answer-md > h4 { font-size:15px; font-weight:600; margin:18px 0 7px; color:#1f2329; }
+  .answer-md > h4:first-child { margin-top:0; }
+  .answer-md ul, .answer-md ol { margin:6px 0 10px; padding-left:22px; }
+  .answer-md li { margin:4px 0; padding-left:2px; }
+  .answer-md strong { font-weight:600; color:#111827; }
+  .answer-md hr { border:none; border-top:1px solid #eef0f3; margin:14px 0; }
+  .stream-body { min-height:22px; }
+  .stream-body .thinking { color:#a8abb2; font-size:13px; display:flex; align-items:center; gap:8px; }
+  .cursor { display:inline-block; width:7px; height:13px; background:#1677ff; border-radius:1px; margin-left:2px; vertical-align:-1px; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+
+  .msg-actions { margin-top:16px; display:flex; gap:20px; align-items:center; font-size:13px; color:#9aa1ac; border-top:1px solid #f2f3f5; padding-top:12px; max-width:720px; }
+  .action-btn { cursor:pointer; display:flex; align-items:center; gap:5px; }
+  .action-btn:hover { color:#1677ff; }
+  .action-btn svg { width:14px; height:14px; }
+
+  /* ================= 底部输入区 ================= */
+  .input-section { border-top:1px solid #f0f0f0; padding:10px 20px 8px; background:#fff; flex-shrink:0; }
+  .input-wrapper { max-width:820px; margin:0 auto; }
+
+  /* 知识库 + 设备 */
+  .kb-bar { display:flex; gap:14px; margin-bottom:10px; align-items:flex-start; }
+  .kb-selector { flex:1; position:relative; }
+  .kb-selected-box { border:1px solid #dcdfe6; border-radius:10px; padding:8px 12px; min-height:42px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; cursor:pointer; background:#fff; }
+  .kb-selected-box:hover { border-color:#1677ff; }
+  .kb-selected-box .placeholder { color:#a8abb2; font-size:13px; }
+  .kb-tag { padding:2px 8px; background:#ecf5ff; color:#1677ff; border-radius:4px; font-size:13px; display:flex; align-items:center; gap:6px; max-width:100%; }
+  .kb-tag .close { cursor:pointer; font-size:12px; opacity:.75; }
+  .kb-tag.more { background:#f5f7fa; color:#666; }
+  .kb-dropdown { position:absolute; bottom:calc(100% + 6px); left:0; right:0; background:#fff; border:1px solid #e4e7ed; border-radius:8px; box-shadow:0 4px 18px rgba(0,0,0,.12); z-index:200; max-height:240px; overflow-y:auto; display:none; }
+  .kb-dropdown.show { display:block; }
+  .kb-option { padding:10px 14px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; }
+  .kb-option:hover { background:#f5f7fa; }
+  .kb-option.checked { background:#ecf5ff; color:#1677ff; }
+  .kb-empty { padding:14px; font-size:13px; color:#a8abb2; }
+
+  .device-input { width:300px; border:1px solid #dcdfe6; border-radius:10px; padding:0 12px; height:42px; display:flex; align-items:center; gap:8px; flex-shrink:0; }
+  .device-input:focus-within { border-color:#1677ff; }
+  .device-input input { flex:1; border:none; outline:none; font-size:14px; height:100%; background:transparent; }
+  .device-input .icon { color:#a8abb2; display:flex; }
+  .device-input .icon svg { width:15px; height:15px; }
+
+  /* 输入框卡片 */
+  .composer { border:1px solid #eef0f3; border-radius:12px; padding:10px; background:#fff; }
+  #questionInput { width:100%; border:1px solid #eceff3; border-radius:10px; padding:10px 13px; font-size:14px; line-height:1.6; resize:none; outline:none; min-height:48px; font-family:inherit; color:#333; background:#fff; display:block; }
+  #questionInput::placeholder { color:#a8abb2; }
+  #questionInput:focus { border-color:#c9dcff; }
+
+  .composer-bar { display:flex; align-items:center; gap:10px; margin-top:9px; }
+
+  /* 输入区图片预览 */
+  .image-preview { display:none; align-items:center; gap:10px; margin:0 0 9px; padding:8px; border:1px solid #dbe7fb; background:#f6faff; border-radius:9px; }
+  .image-preview.show { display:flex; }
+  .image-preview img { width:56px; height:56px; object-fit:cover; border-radius:7px; border:1px solid #e2eaf6; background:#fff; }
+  .image-preview-meta { min-width:0; flex:1; }
+  .image-preview-name { font-size:12.5px; color:#31445f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .image-preview-info { margin-top:3px; font-size:11.5px; color:#8a9ab0; }
+  .image-preview-remove { width:26px; height:26px; flex-shrink:0; border:none; border-radius:50%; background:#eaf1fb; color:#5c7292; font-size:17px; line-height:1; cursor:pointer; }
+  .image-preview-remove:hover { background:#dce8fa; color:#1f5fbf; }
+  .user-bubble .msg-image { display:block; max-width:240px; max-height:210px; object-fit:cover; border-radius:7px; margin-bottom:7px; cursor:zoom-in; background:#fff; }
+  .user-bubble.image-only { padding:5px; background:#eef3fb; }
+  .user-bubble.image-only .msg-image { margin-bottom:0; }
+  .image-analysis-card { margin:0 0 10px; padding:9px 11px; border:1px solid #e3ebf8; border-radius:9px; background:#f8fbff; color:#52647d; font-size:12.5px; line-height:1.65; }
+  .image-analysis-card .analysis-title { display:flex; align-items:center; gap:6px; color:#2f6fed; font-weight:600; }
+  .image-analysis-card .analysis-title svg { width:13px; height:13px; }
+  .image-analysis-card .analysis-body { margin-top:3px; white-space:pre-wrap; word-break:break-word; }
+
+  .btn-clear { display:flex; align-items:center; gap:6px; padding:6px 13px; border:1px solid #e5e8ec; background:#fff; border-radius:8px; font-size:13px; color:#4b5563; cursor:pointer; transition:.15s; }
+  .btn-clear:hover { border-color:#c9dcff; color:#1677ff; }
+  .btn-clear svg { width:14px; height:14px; }
+
+  .btn-icon { width:31px; height:31px; border-radius:8px; background:#eaf3ff; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer; color:#2f6fed; transition:.15s; }
+  .btn-icon:hover { background:#dbe9ff; }
+  .btn-icon.on { background:#1677ff; color:#fff; }
+  .btn-icon svg { width:16px; height:16px; }
+
+  .btn-send { margin-left:auto; display:flex; align-items:center; gap:6px; padding:8px 18px; border:none; border-radius:8px; font-size:14px; cursor:pointer; background:#e8eef7; color:#8095ad; transition:.15s; }
+  .btn-send svg { width:14px; height:14px; }
+  .btn-send.active { background:#1677ff; color:#fff; }
+  .btn-send.active:hover { background:#0f66e8; }
+  .btn-send:disabled { cursor:not-allowed; }
+
+  /* ================= 右侧引用面板 ================= */
+  .source-panel { position:fixed; top:0; right:-420px; width:400px; height:100vh; background:#fff; box-shadow:-2px 0 12px rgba(0,0,0,.08); transition:right .3s ease; z-index:999; padding:20px; overflow-y:auto; }
+  .source-panel.open { right:0; }
+  .panel-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; font-size:15px; font-weight:600; }
+  .panel-sub { margin:-8px 0 14px; font-size:12px; color:#8a93a0; }
+  .panel-close { cursor:pointer; color:#999; font-size:18px; }
+
+  /* 引用原文阅读器 */
+  .doc-reader-mask {
+    position:fixed; inset:0; background:rgba(17,24,39,.45);
+    display:none; align-items:center; justify-content:center; z-index:4000;
+  }
+  .doc-reader-mask.show { display:flex; }
+  .doc-reader {
+    width:min(900px, 92vw); height:min(82vh, 760px); background:#fff;
+    border-radius:14px; box-shadow:0 20px 60px rgba(16,24,40,.28);
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  .doc-reader-head {
+    display:flex; align-items:center; gap:12px; padding:16px 20px;
+    border-bottom:1px solid #eef1f5; flex:0 0 auto;
+  }
+  .doc-reader-title { font-size:16px; font-weight:600; color:#1f2329; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .doc-reader-meta { font-size:12px; color:#8a93a0; flex:0 0 auto; }
+  .doc-reader-close {
+    border:none; background:#f3f5f9; color:#5b6472; width:30px; height:30px;
+    border-radius:8px; cursor:pointer; font-size:18px; line-height:1;
+  }
+  .doc-reader-close:hover { background:#e8ecf3; }
+  .doc-reader-body {
+    flex:1; overflow:auto; padding:22px 28px 40px; color:#303844;
+    font-size:14px; line-height:1.95; white-space:pre-wrap; word-break:break-word;
+  }
+  .doc-reader-body mark { background:#fff0a6; color:#7a4b00; padding:1px 2px; border-radius:3px; }
+  .doc-reader-empty { color:#8a93a0; font-size:13px; }
+  .source-link {
+    display:inline-flex; align-items:center; gap:4px; margin-top:8px;
+    color:#1677ff; font-size:12px; cursor:pointer;
+  }
+  .source-link:hover { text-decoration:underline; }
+  .source-item { padding:12px; background:#f9fafb; border-radius:8px; margin-bottom:12px; }
+  .source-title { font-size:13px; color:#1677ff; margin-bottom:6px; word-break:break-all; }
+  .source-ws { font-size:12px; color:#16a34a; margin-bottom:4px; }
+  .source-desc { font-size:12.5px; color:#666; margin-bottom:6px; line-height:1.6; word-break:break-all; }
+  .source-score { font-size:12px; color:#999; }
+
+  /* ===== 宽屏整体左移，右侧留给鲸鱼娘 ===== */
+  :root { --whale-space: clamp(300px, 21vw, 390px); }
+  @media (min-width: 1180px) {
+    .chat-container { padding-right:var(--whale-space); }
+    .input-section { padding-right:var(--whale-space); }
+  }
+
+  /* ================= 鲸鱼娘 Live2D 助手 ================= */
+  .whale-companion {
+    position:fixed; right:clamp(8px, 1.4vw, 26px); top:50%;
+    transform:translateY(-50%);
+    width:clamp(270px, 19vw, 360px);
+    z-index:60;
+    display:flex; flex-direction:column; align-items:center;
+    pointer-events:none;
+  }
+  .whale-stage {
+    position:relative; width:100%; aspect-ratio:1 / 1.12;
+    border-radius:30px; overflow:hidden; pointer-events:auto; cursor:pointer;
+    background:radial-gradient(circle at 50% 55%, rgba(232,243,255,.95) 0%, rgba(240,247,255,.55) 48%, rgba(255,255,255,0) 73%);
+    filter:drop-shadow(0 18px 26px rgba(44,86,160,.12));
+    -webkit-tap-highlight-color:transparent;
+  }
+  .whale-stage canvas { position:absolute; inset:0; width:100%; height:100%; display:block; z-index:1; }
+  .whale-stage.fx-jump::before, .whale-stage.fx-run::before, .whale-stage.fx-spin::before,
+  .whale-stage.fx-stand::before, .whale-stage.fx-pose::before {
+    content:""; position:absolute; inset:10% 14% 7%; border-radius:50%;
+    background:radial-gradient(circle at 50% 55%, rgba(64,132,255,.18), rgba(64,132,255,0) 68%);
+    z-index:0; pointer-events:none; animation:whaleFxPulse .55s ease-in-out infinite alternate;
+  }
+  @keyframes whaleFxPulse {
+    from { opacity:.22; transform:scale(.94); }
+    to { opacity:.62; transform:scale(1.04); }
+  }
+  .whale-stage::after {
+    content:""; position:absolute; left:16%; right:16%; bottom:6%; height:9%;
+    border-radius:50%; background:radial-gradient(ellipse at center, rgba(56,99,169,.16), rgba(56,99,169,0) 70%);
+    z-index:0; pointer-events:none;
+  }
+  .whale-bubble {
+    position:absolute; bottom:calc(100% + 5px); right:6px;
+    max-width:232px; min-width:150px;
+    background:#fff; border:1px solid #d7e7ff; border-radius:14px;
+    box-shadow:0 10px 26px rgba(31,77,145,.14);
+    padding:9px 12px; font-size:12.5px; line-height:1.65; color:#33415c;
+    text-align:left; opacity:0; transform:translateY(6px) scale(.96);
+    transform-origin:bottom right; transition:opacity .2s ease, transform .2s ease;
+    pointer-events:none; z-index:4;
+  }
+  .whale-bubble::after {
+    content:""; position:absolute; right:28px; bottom:-7px; width:12px; height:12px;
+    background:#fff; border-right:1px solid #d7e7ff; border-bottom:1px solid #d7e7ff;
+    transform:rotate(45deg);
+  }
+  .whale-bubble.show { opacity:1; transform:none; }
+  .whale-status {
+    pointer-events:auto; margin-top:8px; height:34px; padding:0 15px;
+    display:flex; align-items:center; gap:7px;
+    border:1px solid #cfe2ff; border-radius:18px; background:#fff;
+    color:#2f6fed; font-size:12.5px; font-family:inherit; line-height:1;
+    box-shadow:0 6px 18px rgba(31,77,145,.08); cursor:pointer;
+    transition:.18s;
+  }
+  .whale-status:hover { background:#f2f8ff; border-color:#9fc6ff; }
+  .whale-dot {
+    width:6px; height:6px; border-radius:50%; background:#22c55e;
+    box-shadow:0 0 0 3px rgba(34,197,94,.12);
+    animation:whaleDot 2.2s ease-in-out infinite;
+  }
+  @keyframes whaleDot { 50% { opacity:.5; transform:scale(.85); } }
+  .whale-eq { display:flex; align-items:flex-end; gap:2px; height:14px; width:0; opacity:0; overflow:hidden; transition:.2s; }
+  .whale-companion.speaking .whale-dot { display:none; }
+  .whale-companion.speaking .whale-eq { width:18px; opacity:1; }
+  .whale-companion.paused .whale-dot { display:block; background:#f0a92e; box-shadow:0 0 0 3px rgba(240,169,46,.12); animation:none; }
+  .whale-companion.paused .whale-eq { width:0; opacity:0; }
+  .whale-eq i { display:block; width:3px; height:5px; border-radius:2px; background:#2f6fed; animation:whaleBar .72s ease-in-out infinite; }
+  .whale-eq i:nth-child(2) { animation-delay:.18s; }
+  .whale-eq i:nth-child(3) { animation-delay:.36s; }
+  .whale-eq i:nth-child(4) { animation-delay:.54s; }
+  @keyframes whaleBar { 0%,100% { height:5px; opacity:.55; } 50% { height:13px; opacity:1; } }
+  .whale-mute {
+    position:absolute; top:10px; right:10px; width:28px; height:28px;
+    border-radius:50%; border:1px solid #dbe9ff; background:rgba(255,255,255,.9);
+    color:#3f6fd8; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; z-index:5; opacity:.55; transition:.18s; padding:0;
+  }
+  .whale-mute:hover { opacity:1; background:#fff; }
+  .whale-mute.off { color:#98a2b3; }
+  .whale-mute.off::after {
+    content:""; position:absolute; width:17px; height:1.5px; background:#98a2b3;
+    transform:rotate(-45deg); border-radius:1px;
+  }
+  .whale-mute svg { width:15px; height:15px; }
+  .whale-loading {
+    position:absolute; inset:0; z-index:6; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:10px;
+    background:rgba(255,255,255,.74); color:#6b7f9e; font-size:12.5px;
+    transition:opacity .25s ease; pointer-events:none;
+  }
+  .whale-loading.hide { opacity:0; }
+  .whale-loading span {
+    width:22px; height:22px; border-radius:50%;
+    border:2px solid #d7e7ff; border-top-color:#2f6fed;
+    animation:whaleSpin .8s linear infinite;
+  }
+  .whale-loading .whale-error-dot { border:none; background:#f56c6c; animation:none; width:8px; height:8px; }
+  @keyframes whaleSpin { to { transform:rotate(360deg); } }
+  .whale-credit {
+    margin-top:5px; font-size:9.5px; line-height:1.2; color:#a5b4ca;
+    text-align:center; pointer-events:none;
+  }
+  @media (max-width: 1180px) { .whale-companion { display:none; } }
+  @media (max-height: 760px) and (min-width: 1181px) {
+    .whale-companion { width:clamp(235px, 17vw, 310px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .whale-dot, .whale-eq i, .whale-loading span, .ai-avatar.thinking::after,
+    .whale-stage.fx-jump::before, .whale-stage.fx-run::before, .whale-stage.fx-spin::before,
+    .whale-stage.fx-stand::before, .whale-stage.fx-pose::before { animation:none; }
+  }
+
+  /* ================= 历史会话侧栏（对标豆包） ================= */
+  .app-body { flex:1; display:flex; min-height:0; }
+  .chat-side {
+    width:248px; flex:0 0 248px;
+    background:#f7f8fa; border-right:1px solid #ececf1;
+    display:flex; flex-direction:column; min-height:0;
+  }
+  .side-head { padding:14px 12px 10px; }
+  .new-chat {
+    width:100%; height:38px; border:none; border-radius:8px;
+    background:#fff; color:#1f2329; font-size:14px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    box-shadow:0 1px 2px rgba(16,24,40,.06);
+    border:1px solid #e6e8ee;
+  }
+  .new-chat:hover { background:#f2f5ff; border-color:#cfdcff; color:#1677ff; }
+  .side-search {
+    margin-top:10px; display:flex; align-items:center; gap:6px;
+    background:#fff; border:1px solid #e6e8ee; border-radius:7px;
+    padding:0 9px; height:32px;
+  }
+  .side-search input {
+    flex:1; border:none; outline:none; background:transparent;
+    font-size:12.5px; color:#333;
+  }
+  .side-search svg { width:14px; height:14px; flex:0 0 14px; }
+  .side-list { flex:1; overflow-y:auto; padding:2px 8px 10px; }
+  .side-group-title {
+    font-size:11.5px; color:#98a2b3; padding:10px 8px 6px;
+  }
+  .sess-item {
+    position:relative; padding:9px 10px; border-radius:8px; cursor:pointer;
+    margin-bottom:2px;
+  }
+  .sess-item:hover { background:#eef1f6; }
+  .sess-item.active { background:#e7efff; }
+  .sess-title {
+    font-size:13px; color:#1f2329; line-height:1.4;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    padding-right:34px;
+  }
+  .sess-item.active .sess-title { color:#0b57d0; font-weight:600; }
+  .sess-meta { font-size:11px; color:#98a2b3; margin-top:4px; }
+  .sess-ops {
+    position:absolute; right:6px; top:8px; display:none; gap:2px;
+  }
+  .sess-item:hover .sess-ops { display:flex; }
+  .sess-ops span {
+    width:20px; height:20px; border-radius:5px; color:#7a8699;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:12px; background:#fff;
+  }
+  .sess-ops span:hover { color:#1677ff; background:#e8f0ff; }
+  .side-empty { text-align:center; color:#a5adba; font-size:12.5px; padding:36px 12px; line-height:1.8; }
+  .side-foot {
+    border-top:1px solid #ececf1; padding:9px 14px;
+    display:flex; align-items:center; justify-content:space-between;
+    font-size:11.5px; color:#98a2b3;
+  }
+  .side-clear { cursor:pointer; }
+  .side-clear:hover { color:#f56c6c; }
+  .main-col { flex:1; display:flex; flex-direction:column; min-width:0; }
+
+  /* ================= 通用弹窗 ================= */
+  .modal-mask {
+    position:fixed; inset:0; background:rgba(17,24,39,.35);
+    display:none; align-items:center; justify-content:center; z-index:3000;
+  }
+  .modal-mask.show { display:flex; }
+  .modal-box {
+    width:380px; background:#fff; border-radius:12px; padding:20px 22px 16px;
+    box-shadow:0 12px 32px rgba(16,24,40,.18);
+  }
+  .modal-title { font-size:15px; font-weight:600; color:#1f2329; }
+  .modal-text { font-size:13px; color:#5b6472; line-height:1.7; margin-top:8px; }
+  .modal-input {
+    width:100%; margin-top:12px; height:36px; border:1px solid #dcdfe6;
+    border-radius:8px; padding:0 10px; font-size:13px; outline:none;
+  }
+  .modal-input:focus { border-color:#409eff; }
+  .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  .modal-btn {
+    height:32px; padding:0 16px; border-radius:7px; font-size:13px; cursor:pointer;
+    border:1px solid #dcdfe6; background:#fff; color:#4b5563;
+  }
+  .modal-btn.primary { background:#1677ff; border-color:#1677ff; color:#fff; }
+  .modal-btn.primary:hover { background:#0f66e0; }
+  .modal-btn.danger { background:#f56c6c; border-color:#f56c6c; color:#fff; }
+  @media (max-width: 1180px) {
+    .chat-side { width:210px; flex-basis:210px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 顶部导航 ================= -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo">青</div>
+    <div class="header-title">青囊智答</div>
+  </div>
+  <div class="header-right">
+    <span class="kb-status" id="kbStatus">知识库连接中…</span>
+    <span class="ctx-badge off" id="ctxBadge" title="多轮上下文记忆：会把最近几轮对话带给模型">上下文 0 轮</span>
+    <span class="nav-link" onclick="openAdmin()">管理后台</span>
+  </div>
+</div>
+
+<!-- ================= 主体：历史会话侧栏 + 聊天列 ================= -->
+<div class="app-body">
+  <aside class="chat-side" id="chatSide">
+    <div class="side-head">
+      <button class="new-chat" onclick="startNewChat()">
+        <svg viewBox="0 0 16 16" fill="none" style="width:14px;height:14px"><path d="M8 2.6v10.8M2.6 8h10.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        新对话
+      </button>
+      <div class="side-search">
+        <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.6" stroke="#98a2b3" stroke-width="1.3"/><path d="M10.4 10.4l3 3" stroke="#98a2b3" stroke-width="1.3"/></svg>
+        <input id="sessionSearch" placeholder="搜索历史对话" oninput="renderSessionList()" />
+      </div>
+    </div>
+    <div class="side-list" id="sessionList">
+      <div class="side-empty">还没有历史对话<br>问一个问题就会自动保存</div>
+    </div>
+    <div class="side-foot">
+      <span id="sideCount">0 个会话</span>
+      <span class="side-clear" onclick="clearAllSessions()">清空</span>
+    </div>
+  </aside>
+
+  <div class="main-col">
+
+<!-- ================= 聊天区 ================= -->
+<div class="chat-container" id="chatBox">
+  <div class="chat-wrapper" id="chatWrapper">
+
+    <!-- ---------- 欢迎卡片 ---------- -->
+    <div class="welcome-card" id="welcomeCard">
+      <div class="wc-head">
+        <div class="wc-avatar">
+          <img src="assets/whale-avatar.png" alt="鲸鱼娘知识助手" />
+        </div>
+        <div class="wc-main">
+          <span class="wc-badge">知识库智能助手</span>
+          <div class="wc-title">开始知识库智能问答</div>
+          <div class="wc-desc">
+            直接描述您的症状、中医证型或调理问题即可开始；回答将在此连续展示，并附带可查看的知识库引用来源。<br>
+            <span class="dim" id="wcKbText">已默认接入全部知识库，可在输入框上方按需微调检索范围或设备信息。</span><br>
+            <span class="dim">支持多轮追问：像「那运动方面呢」这类问题，会自动结合最近几轮对话理解。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="wc-try">
+        <svg viewBox="0 0 16 16" fill="none"><path d="M8 1.6a4.6 4.6 0 00-2.6 8.4V12h5.2V10a4.6 4.6 0 00-2.6-8.4z" stroke="#f0a92e" stroke-width="1.2"/><path d="M6.2 13.6h3.6" stroke="#f0a92e" stroke-width="1.2"/></svg>
+        <span>试试这些常见问题</span>
+      </div>
+
+      <div class="wc-grid">
+        <div class="wc-chip" onclick="askSuggestion(this)">
+          <span>高血压的中医辨证分型有哪些</span>
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.3"/><path d="M10.4 10.4l3 3" stroke="currentColor" stroke-width="1.3"/></svg>
+        </div>
+        <div class="wc-chip" onclick="askSuggestion(this)">
+          <span>糖尿病在中医里怎么调理</span>
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.3"/><path d="M10.4 10.4l3 3" stroke="currentColor" stroke-width="1.3"/></svg>
+        </div>
+        <div class="wc-chip" onclick="askSuggestion(this)">
+          <span>冠心病的中医治疗方案有哪些</span>
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.3"/><path d="M10.4 10.4l3 3" stroke="currentColor" stroke-width="1.3"/></svg>
+        </div>
+        <div class="wc-chip" onclick="askSuggestion(this)">
+          <span>慢性病患者日常饮食该如何中医调理</span>
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.3"/><path d="M10.4 10.4l3 3" stroke="currentColor" stroke-width="1.3"/></svg>
+        </div>
+      </div>
+
+      <div class="wc-pills">
+        <button class="wc-pill" onclick="pillKbSearch(event)">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="2.4" y="2.4" width="11.2" height="11.2" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.2"/></svg>
+          知识库检索
+        </button>
+        <button class="wc-pill" id="pillStream" onclick="pillStreamGen()" aria-pressed="true">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M8.8 1.6L3.4 9.2h4.2L7.2 14.4l5.4-7.6H8.4z" stroke="currentColor" stroke-width="1.2"/></svg>
+          <span id="pillStreamLabel">流式生成 · 开</span>
+        </button>
+        <button class="wc-pill" id="pillCitation" onclick="pillCitation()">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M6.4 3.2H3.2v9.6h9.6v-3.2" stroke="currentColor" stroke-width="1.2"/><path d="M7.6 8.4l5.2-5.2" stroke="currentColor" stroke-width="1.2"/></svg>
+          引用溯源
+        </button>
+        <button class="wc-pill" id="pillVoice" onclick="pillVoice()">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="6" y="1.8" width="4" height="7.2" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M4 8.2a4 4 0 008 0M8 12.2v2" stroke="currentColor" stroke-width="1.2"/></svg>
+          语音问答
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= 底部输入区 ================= -->
+<div class="input-section">
+  <div class="input-wrapper">
+
+    <div class="kb-bar">
+      <div class="kb-selector">
+        <div class="kb-selected-box" id="kbSelectedBox" onclick="toggleDropdown(event)">
+          <span class="placeholder">请选择知识库...</span>
+        </div>
+        <div class="kb-dropdown" id="kbDropdown"></div>
+      </div>
+      <div class="device-input">
+        <span class="icon">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M8 1.6a2.6 2.6 0 012.6 2.6v3.6a2.6 2.6 0 01-5.2 0V4.2A2.6 2.6 0 018 1.6z" stroke="#a8abb2" stroke-width="1.2"/><path d="M3.4 7.6a4.6 4.6 0 009.2 0M8 12.2v2.2" stroke="#a8abb2" stroke-width="1.2"/></svg>
+        </span>
+        <input id="deviceInput" list="deviceOptions" placeholder="设备型号（选择后便于精准匹配）" />
+      </div>
+      <datalist id="deviceOptions"></datalist>
+    </div>
+
+    <div class="composer">
+      <div class="image-preview" id="imagePreview">
+        <img id="imagePreviewImg" alt="待上传图片" />
+        <div class="image-preview-meta">
+          <div class="image-preview-name" id="imagePreviewName">图片</div>
+          <div class="image-preview-info">发送后先识别图片，再检索知识库</div>
+        </div>
+        <button class="image-preview-remove" type="button" onclick="clearPendingImage()" title="移除图片">×</button>
+      </div>
+
+      <textarea id="questionInput" rows="2" placeholder="发消息，输入知识库问题（也可只上传图片）..."></textarea>
+
+      <div class="composer-bar">
+        <button class="btn-clear" onclick="clearInput()">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M2.8 4.6h10.4M6.2 4.6V2.8h3.6v1.8M4.2 4.6l.6 8.6h6.4l.6-8.6" stroke="#6b7280" stroke-width="1.2" stroke-linecap="round"/></svg>
+          清空
+        </button>
+
+        <button class="btn-icon" id="btnImage" onclick="pickImage()" title="上传图片（舌象、化验单、处方、药盒等）">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M10.9 5.1l-5 5a2.2 2.2 0 01-3.1-3.1l6-6a3.2 3.2 0 014.5 4.5l-6.3 6.3a4.2 4.2 0 01-5.9-5.9l5.4-5.4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp,image/*" onchange="onImageSelected(event)" hidden />
+
+        <button class="btn-icon" id="btnSpeak" onclick="speakLast()" title="语音播报">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M2.6 6h2.6L8.4 3.2v9.6L5.2 10H2.6z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M10.6 5.8a3.4 3.4 0 010 4.4" stroke="currentColor" stroke-width="1.3"/><path d="M12.4 4.2a6 6 0 010 7.6" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+
+        <button class="btn-icon" id="btnMic" onclick="toggleMic()" title="语音输入">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="6" y="1.6" width="4" height="7.4" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M3.8 8.2a4.2 4.2 0 008.4 0M8 12.4v2.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+
+        <button class="btn-send" id="sendBtn" onclick="sendQuestion()">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.3"/><path d="M10.4 10.4l3 3" stroke="currentColor" stroke-width="1.3"/></svg>
+          发送
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </div><!-- /main-col -->
+</div><!-- /app-body -->
+
+<!-- ================= 鲸鱼娘 Live2D 助手 ================= -->
+<div class="whale-companion" id="whaleCompanion">
+  <div class="whale-bubble" id="whaleBubble"></div>
+  <div class="whale-stage" id="whaleStage" aria-label="点我互动">
+    <canvas id="whaleCanvas"></canvas>
+    <button class="whale-mute" id="whaleMute" type="button" title="自动语音播报：开" aria-label="关闭自动语音播报">
+      <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M2.6 6h2.3l3-2.6v9.2l-3-2.6H2.6z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M10.2 5.8a3.1 3.1 0 010 4.4M12 4.1a5.7 5.7 0 010 7.8" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+    </button>
+    <div class="whale-loading" id="whaleLoading"><span></span>鲸鱼娘加载中…</div>
+  </div>
+  <button class="whale-status" id="whaleStatus" type="button" aria-label="暂停或继续语音播报">
+    <span class="whale-dot"></span>
+    <span class="whale-eq"><i></i><i></i><i></i><i></i></span>
+    <span id="whaleStatusText">鲸鱼娘在线</span>
+  </button>
+  <div class="whale-credit">Live2D · DS鲸鱼娘（非商业）</div>
+</div>
+
+<!-- ================= 通用弹窗 ================= -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal-box">
+    <div class="modal-title" id="modalTitle">提示</div>
+    <div class="modal-text" id="modalText" style="display:none"></div>
+    <input class="modal-input" id="modalInput" maxlength="60" style="display:none" />
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeModal()">取消</button>
+      <button class="modal-btn primary" id="modalOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 右侧引用面板 ================= -->
+<div class="source-panel" id="sourcePanel">
+  <div class="panel-header">
+    <span>引用来源</span>
+    <span class="panel-close" onclick="closeSourcePanel()">×</span>
+  </div>
+  <div class="panel-sub" id="sourceSummary"></div>
+  <div id="sourceList"></div>
+</div>
+
+<!-- ================= 引用原文阅读器 ================= -->
+<div class="doc-reader-mask" id="docReaderMask" onclick="if(event.target===this)closeDocReader()">
+  <div class="doc-reader">
+    <div class="doc-reader-head">
+      <div class="doc-reader-title" id="docReaderTitle">原文</div>
+      <div class="doc-reader-meta" id="docReaderMeta"></div>
+      <button class="doc-reader-close" onclick="closeDocReader()" title="关闭">×</button>
+    </div>
+    <div class="doc-reader-body" id="docReaderBody"><div class="doc-reader-empty">正在读取原文…</div></div>
+  </div>
+</div>
+
+<!-- ================= 轻提示 ================= -->
+<div class="toast" id="toast"></div>
+
+<script src="./whale-pet.js"></script>
+<script>
+/* ================= 配置区 ================= */
+// 问答页只访问自家后端；AnythingLLM API Key 不再写进前端代码。
+const KB_API = "http://localhost:8080/api/kb";
+// 统一 RAG：检索层合并多个知识源，只生成一份答案
+const RAG_API = KB_API + "/rag";
+/* ========================================= */
+
+const chatBox     = document.getElementById("chatBox");
+const chatWrapper = document.getElementById("chatWrapper");
+const welcomeCard = document.getElementById("welcomeCard");
+const input       = document.getElementById("questionInput");
+const sendBtn     = document.getElementById("sendBtn");
+const sourcePanel = document.getElementById("sourcePanel");
+const sourceList  = document.getElementById("sourceList");
+const kbBox       = document.getElementById("kbSelectedBox");
+const kbDropdown  = document.getElementById("kbDropdown");
+const imageInput  = document.getElementById("imageInput");
+const imagePreview = document.getElementById("imagePreview");
+const imagePreviewImg = document.getElementById("imagePreviewImg");
+const imagePreviewName = document.getElementById("imagePreviewName");
+
+let pendingImage = null; // { full, thumb, name, mime }
+
+/* ---------- 滚动跟随：用户主动上滑后不再把页面拽回底部 ---------- */
+let autoFollow = true;
+function isChatNearBottom(threshold) {
+  const distance = chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight;
+  return distance <= (threshold == null ? 36 : threshold);
+}
+function scrollChatToBottom(force) {
+  if (force) autoFollow = true;
+  if (autoFollow) chatBox.scrollTop = chatBox.scrollHeight;
+}
+chatBox.addEventListener("scroll", function () {
+  autoFollow = isChatNearBottom(36);
+}, { passive: true });
+chatBox.addEventListener("wheel", function (e) {
+  if (e.deltaY < 0) autoFollow = false;
+}, { passive: true });
+
+let workspaceList   = [];
+let selectedSlugs   = [];
+let currentSources  = [];
+let sourcePanelData = [];
+let lastQuestion    = "";
+let feedbackState   = "none";let lastAnswer      = "";
+let recognition     = null;
+let micOn           = false;
+let streamEnabled   = true;
+
+/* ================= 历史会话（MySQL 持久化，对标豆包侧栏） ================= */
+const CTX_MAX_TURNS    = 3;    // 上下文最多带几轮
+const CTX_ANSWER_CHARS = 600;  // 每轮助手回答最多截取多少字
+const CHAT_API = KB_API + "/chat";
+
+let sessions = [];             // [{ id, title, msgCount, updatedAt }]
+let currentSessionId = null;
+let currentMessages = [];      // [{ role, content, sources[] }]
+let sending = false;
+let modalOnOk = null;
+
+async function chatApi(path, opts) {
+  const res = await fetch(CHAT_API + path, Object.assign({
+    headers: { "Content-Type": "application/json", "Accept": "application/json" }
+  }, opts || {}));
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+function parseSources(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw;
+  try { const arr = JSON.parse(raw); return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
+}
+
+function sourceDocKey(s) {
+  return String((s && (s.title || "")) + "|" + (s && (s.workspace || ""))).trim().toLowerCase();
+}
+
+function uniqueSourceCount(list) {
+  const keys = new Set();
+  (Array.isArray(list) ? list : []).forEach(s => keys.add(sourceDocKey(s)));
+  return keys.size;
+}
+
+function citationLabel(list) {
+  const n = Array.isArray(list) ? list.length : 0;
+  const docs = uniqueSourceCount(list);
+  return docs > 0 && docs < n
+    ? ("查看引用 · " + n + " 条 / " + docs + " 篇")
+    : ("查看引用 · " + n);
+}
+
+/* ---------- 会话列表 ---------- */
+async function loadSessions(openLast) {
+  try {
+    sessions = (await chatApi("/sessions")) || [];
+  } catch (e) {
+    sessions = [];
+    showToast("历史会话加载失败，请确认后端已启动");
+  }
+  renderSessionList();
+
+  if (!openLast) return;
+  const last = Number(localStorage.getItem("hlk_last_session") || 0);
+  if (last && sessions.some(s => s.id === last)) {
+    openSession(last, true);
+  }
+}
+
+function toDate(str) {
+  if (!str) return null;
+  const d = new Date(String(str).replace("T", " ").replace(/-/g, "/"));
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function dayLabel(str) {
+  const d = toDate(str);
+  if (!d) return "更早";
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) return "今天";
+  const y = new Date(now.getTime() - 86400000);
+  if (d.toDateString() === y.toDateString()) return "昨天";
+  return "更早";
+}
+
+function timeLabel(str) {
+  const d = toDate(str);
+  if (!d) return "";
+  const now = new Date();
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  if (d.toDateString() === now.toDateString()) return hh + ":" + mm;
+  const y = new Date(now.getTime() - 86400000);
+  if (d.toDateString() === y.toDateString()) return "昨天 " + hh + ":" + mm;
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日";
+}
+
+function renderSessionList() {
+  const listEl = document.getElementById("sessionList");
+  const countEl = document.getElementById("sideCount");
+  if (!listEl) return;
+
+  if (countEl) countEl.textContent = sessions.length + " 个会话";
+
+  const kw = (document.getElementById("sessionSearch") || {}).value || "";
+  const filtered = sessions.filter(s => !kw.trim() || String(s.title || "").includes(kw.trim()));
+
+  if (!filtered.length) {
+    listEl.innerHTML = '<div class="side-empty">' + (sessions.length ? "没有匹配的对话" : "还没有历史对话<br>问一个问题就会自动保存") + "</div>";
+    return;
+  }
+
+  const groups = { "今天": [], "昨天": [], "更早": [] };
+  filtered.forEach(s => groups[dayLabel(s.updatedAt)].push(s));
+
+  let html = "";
+  ["今天", "昨天", "更早"].forEach(g => {
+    if (!groups[g].length) return;
+    html += '<div class="side-group-title">' + g + "</div>";
+    groups[g].forEach(s => {
+      const active = s.id === currentSessionId ? " active" : "";
+      html += '<div class="sess-item' + active + '" data-id="' + s.id + '" onclick="openSession(' + s.id + ')">' +
+        '<div class="sess-title">' + escapeHtml(s.title || "新对话") + "</div>" +
+        '<div class="sess-meta">' + timeLabel(s.updatedAt) + " · " + (s.msgCount || 0) + " 条</div>" +
+        '<div class="sess-ops">' +
+          '<span title="重命名" onclick="event.stopPropagation();renameSession(' + s.id + ')">✎</span>' +
+          '<span title="删除" onclick="event.stopPropagation();deleteSession(' + s.id + ')">🗑</span>' +
+        "</div>" +
+      "</div>";
+    });
+  });
+  listEl.innerHTML = html;
+  const active = listEl.querySelector(".sess-item.active");
+  if (active) active.scrollIntoView({ block: "nearest" });
+}
+
+/* ---------- 打开 / 新建 / 切换 ---------- */
+async function openSession(id, silent) {
+  if (sending) { showToast("回答生成中，请稍候再切换会话"); return; }
+  if (window.WhalePet) window.WhalePet.stop(true);
+  let msgs = [];
+  try {
+    msgs = (await chatApi("/sessions/" + id + "/messages")) || [];
+  } catch (e) {
+    showToast("会话加载失败");
+    return;
+  }
+  currentSessionId = id;
+  currentMessages = msgs.map(m => ({
+    role: m.role,
+    content: m.content || "",
+    sources: parseSources(m.sources),
+    imageData: m.imageData || "",
+    imageName: m.imageName || ""
+  }));
+  localStorage.setItem("hlk_last_session", String(id));
+
+  clearChatUi();
+  if (!currentMessages.length) {
+    showWelcome();
+  } else {
+    hideWelcome();
+    let activeQuestion = "";
+    currentMessages.forEach(m => {
+      if (m.role === "user") activeQuestion = m.content;
+      renderMessage(m, activeQuestion);
+    });
+  }
+  lastAnswer = [...currentMessages].reverse().find(m => m.role === "assistant")?.content || "";
+  currentSources = ([...currentMessages].reverse().find(m => m.role === "assistant")?.sources) || [];
+  if (window.WhalePet) window.WhalePet.setLastText(lastAnswer);
+  updateCtxBadge();
+  renderSessionList();
+  scrollChatToBottom(true);
+  if (!silent) input.focus();
+}
+
+function startNewChat() {
+  if (sending) { showToast("回答生成中，请稍候"); return; }
+  if (window.WhalePet) window.WhalePet.stop(true);
+  currentSessionId = null;
+  currentMessages = [];
+  lastAnswer = "";
+  currentSources = [];
+  if (window.WhalePet) window.WhalePet.setLastText("");
+  localStorage.removeItem("hlk_last_session");
+  clearChatUi();
+  showWelcome();
+  updateCtxBadge();
+  renderSessionList();
+  input.value = "";
+  clearPendingImage();
+  updateSendState();
+  input.focus();
+  chatBox.scrollTop = 0;
+  autoFollow = true;
+}
+
+async function ensureSession(question) {
+  if (currentSessionId) return currentSessionId;
+  const created = await chatApi("/sessions", {
+    method: "POST",
+    body: JSON.stringify({ title: question.slice(0, 40) })
+  });
+  currentSessionId = created.id;
+  localStorage.setItem("hlk_last_session", String(currentSessionId));
+  await loadSessions(false);
+  return currentSessionId;
+}
+
+async function appendMessage(role, content, sources, imageData, imageName) {
+  if (!currentSessionId) return;
+  await chatApi("/sessions/" + currentSessionId + "/messages", {
+    method: "POST",
+    body: JSON.stringify({
+      role: role,
+      content: content,
+      sources: sources || [],
+      imageData: imageData || null,
+      imageName: imageName || null
+    })
+  });
+  currentMessages.push({
+    role: role,
+    content: content,
+    sources: sources || [],
+    imageData: imageData || "",
+    imageName: imageName || ""
+  });
+
+  const s = sessions.find(x => x.id === currentSessionId);
+  if (s) {
+    s.msgCount = (s.msgCount || 0) + 1;
+    s.updatedAt = new Date().toISOString();
+    sessions.sort((a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")));
+    renderSessionList();
+  }
+}
+
+/* ---------- 渲染会话内容 ---------- */
+function clearChatUi() {
+  chatWrapper.querySelectorAll(".message-item, .ctx-restore-tip").forEach(el => el.remove());
+  currentSources = [];
+  lastAnswer = "";
+}
+
+function showWelcome() {
+  if (welcomeCard) welcomeCard.style.display = "";
+}
+
+function renderMessage(m, question) {
+  if (m.role === "user") {
+    addUserMsg(m.content, m.imageData, m.imageName);
+    return;
+  }
+
+  const item = document.createElement("div");
+  item.className = "message-item ai";
+
+  const avatar = document.createElement("div");
+  avatar.className = "ai-avatar";
+  avatar.innerHTML = '<img src="assets/whale-avatar.png" alt="鲸鱼娘">';
+
+  const wrap = document.createElement("div");
+  wrap.className = "ai-text";
+  wrap.innerHTML = formatAnswer(m.content);
+
+  const bar = document.createElement("div");
+  bar.className = "msg-actions";
+  bar.style.display = "flex";
+
+  const sources = m.sources || [];
+  if (sources.length) {
+    const b = document.createElement("span");
+    b.className = "action-btn";
+    b.textContent = citationLabel(sources);
+    b.addEventListener("click", () => openSourcePanel(sources));
+    bar.appendChild(b);
+  }
+  const copy = document.createElement("span");
+  copy.className = "action-btn";
+  copy.textContent = "复制回答";
+  copy.addEventListener("click", function () { copyAnswer(this); });
+  bar.appendChild(copy);
+
+  if (question) {
+    const helpful = document.createElement("span");
+    helpful.className = "action-btn feedback-btn";
+    helpful.textContent = "有帮助";
+    helpful.addEventListener("click", function () {
+      sendFeedback("helpful", this, question, m.content, sources);
+    });
+    bar.appendChild(helpful);
+
+    const notHelpful = document.createElement("span");
+    notHelpful.className = "action-btn feedback-btn";
+    notHelpful.textContent = "未解决";
+    notHelpful.addEventListener("click", function () {
+      sendFeedback("not_helpful", this, question, m.content, sources);
+    });
+    bar.appendChild(notHelpful);
+  }
+
+  wrap.appendChild(bar);
+  item.appendChild(avatar);
+  item.appendChild(wrap);
+  chatWrapper.appendChild(item);
+}
+
+/* ---------- 重命名 / 删除 / 清空 ---------- */
+function renameSession(id) {
+  const s = sessions.find(x => x.id === id);
+  if (!s) return;
+  showModal({
+    title: "重命名对话",
+    input: true,
+    value: s.title || "",
+    okText: "保存",
+    onOk: async (val) => {
+      const title = (val || "").trim();
+      if (!title) { showToast("标题不能为空"); return; }
+      await chatApi("/sessions/" + id, { method: "PUT", body: JSON.stringify({ title }) });
+      closeModal();
+      await loadSessions(false);
+      showToast("已重命名");
+    }
+  });
+}
+
+function deleteSession(id) {
+  const s = sessions.find(x => x.id === id);
+  showModal({
+    title: "删除对话",
+    text: "「" + (s ? s.title : "该对话") + "」删除后不可恢复，确定继续吗？",
+    okText: "删除",
+    danger: true,
+    onOk: async () => {
+      await chatApi("/sessions/" + id, { method: "DELETE" });
+      closeModal();
+      if (id === currentSessionId) startNewChat();
+      await loadSessions(false);
+      showToast("已删除");
+    }
+  });
+}
+
+function clearAllSessions() {
+  if (!sessions.length) { showToast("还没有历史对话"); return; }
+  showModal({
+    title: "清空全部对话",
+    text: "将删除全部 " + sessions.length + " 个历史会话，且不可恢复，确定继续吗？",
+    okText: "全部删除",
+    danger: true,
+    onOk: async () => {
+      await chatApi("/sessions", { method: "DELETE" });
+      closeModal();
+      startNewChat();
+      await loadSessions(false);
+      showToast("已清空全部会话");
+    }
+  });
+}
+
+/* ---------- 弹窗 ---------- */
+function showModal(opts) {
+  const mask = document.getElementById("modalMask");
+  const title = document.getElementById("modalTitle");
+  const text = document.getElementById("modalText");
+  const input = document.getElementById("modalInput");
+  const ok = document.getElementById("modalOk");
+
+  title.textContent = opts.title || "提示";
+  if (opts.text) { text.textContent = opts.text; text.style.display = "block"; }
+  else text.style.display = "none";
+
+  if (opts.input) {
+    input.style.display = "block";
+    input.value = opts.value || "";
+    setTimeout(() => { input.focus(); input.select(); }, 50);
+  } else {
+    input.style.display = "none";
+  }
+
+  ok.textContent = opts.okText || "确定";
+  ok.className = "modal-btn " + (opts.danger ? "danger" : "primary");
+
+  modalOnOk = async () => {
+    ok.disabled = true;
+    try { await opts.onOk(input.value); }
+    catch (e) { showToast("操作失败：" + (e.message || "未知错误")); }
+    finally { ok.disabled = false; }
+  };
+  mask.classList.add("show");
+}
+
+function closeModal() {
+  document.getElementById("modalMask").classList.remove("show");
+  modalOnOk = null;
+}
+document.getElementById("modalOk").addEventListener("click", () => { if (modalOnOk) modalOnOk(); });
+document.getElementById("modalInput").addEventListener("keydown", e => {
+  if (e.key === "Enter" && modalOnOk) { e.preventDefault(); modalOnOk(); }
+});
+document.getElementById("modalMask").addEventListener("click", e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && document.getElementById("modalMask").classList.contains("show")) closeModal();
+  if (e.key === "Escape" && document.getElementById("docReaderMask").classList.contains("show")) closeDocReader();
+});
+
+/* ================= 一、加载知识库 =================
+   优先读自家后端台账（/api/kb/sources）：
+   - 后台「知识源管理」新增 → 这里自动多一个
+   - 后台把状态改成「停用」→ 这里自动不显示
+   后端不可用时，回退为直连 AnythingLLM 工作区列表
+   ==================================================== */
+async function loadWorkspaces() {
+  let list = [];
+  let backendOk = false;
+  setKbStatus("warn", "知识库连接中…", "正在读取本机知识源");
+  try {
+    const res = await fetch(KB_API + "/sources", { headers: { "Accept": "application/json" } });
+    if (res.ok) {
+      backendOk = true;
+      const data = await res.json();
+      list = (data || [])
+        .filter(s => (s.status || "启用") === "启用" && s.slug)
+        .map(s => ({ id: s.id, name: s.name, slug: s.slug }));
+    }
+  } catch (e) {
+    /* 后端没启动，走下面的回退 */
+  }
+
+  if (list.length === 0 && !backendOk) {
+    kbDropdown.innerHTML = '<div class="kb-empty">知识库加载失败：请确认本地后端 8080 已启动</div>';
+    setKbStatus("off", "知识库未连接", "无法连接后端，请先运行 start-all.bat");
+    return;
+  }
+
+  workspaceList = list;
+  if (workspaceList.length === 0) {
+    kbDropdown.innerHTML = '<div class="kb-empty">' +
+      (backendOk ? "后台暂无启用的知识源，请到「知识源管理」新建或启用" : "尚未创建任何知识库") + '</div>';
+    renderSelectedTags();
+    setKbStatus("warn", backendOk ? "知识库待配置" : "知识库为空", "当前没有可参与检索的知识源");
+    return;
+  }
+  selectedSlugs = workspaceList.map(w => w.slug);
+
+  const names = workspaceList.slice(0, 2).map(w => w.name).join("、");
+  document.getElementById("wcKbText").innerText =
+    "已默认接入 " + names + (workspaceList.length > 2 ? " 等 " + workspaceList.length + " 个" : "") +
+    "，可在输入框上方按需微调检索范围。";
+
+  renderDropdown();
+  renderSelectedTags();
+  setKbStatus(
+    backendOk ? "ok" : "warn",
+    backendOk ? "青囊本地知识库" : "AnythingLLM 直连",
+    backendOk ? "后端与知识源均已连接" : "后端未连接，当前直接读取 AnythingLLM 工作区"
+  );
+  checkModelStatus();
+}
+
+async function checkModelStatus() {
+  const el = document.getElementById("kbStatus");
+  if (!el) return;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const res = await fetch("http://127.0.0.1:11434/api/tags", { signal: ctrl.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+  } catch (e) {
+    if (el.classList.contains("ok")) {
+      setKbStatus("warn", "知识库已连接 · 模型未就绪", "请先启动 Ollama，否则检索和生成会失败");
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function setKbStatus(kind, text, title) {
+  const el = document.getElementById("kbStatus");
+  if (!el) return;
+  el.className = "kb-status" + (kind ? " " + kind : "");
+  el.textContent = text;
+  el.title = title || "";
+}
+
+/* 设备型号：读后台台账，作为输入框的联想选项 */
+async function loadDeviceOptions() {
+  try {
+    const res = await fetch(KB_API + "/device-models", { headers: { "Accept": "application/json" } });
+    if (!res.ok) return;
+    const data = await res.json();
+    const dl = document.getElementById("deviceOptions");
+    if (!dl) return;
+    dl.innerHTML = (data || []).map(d =>
+      '<option value="' + escapeHtml(d.name) + '">' + escapeHtml(d.code) + '</option>'
+    ).join("");
+  } catch (e) {
+    /* 静默失败：设备型号只是联想提示，不影响提问 */
+  }
+}
+
+/* ================= 二、下拉框 ================= */
+function renderDropdown() {
+  kbDropdown.innerHTML = "";
+  workspaceList.forEach(w => {
+    const checked = selectedSlugs.includes(w.slug);
+    const div = document.createElement("div");
+    div.className = "kb-option" + (checked ? " checked" : "");
+    div.innerHTML = "<span>" + escapeHtml(w.name) + "</span>" +
+                    (checked ? '<span style="color:#1677ff;font-weight:600;">✓</span>' : "");
+    div.onclick = (ev) => { ev.stopPropagation(); toggleWorkspace(w.slug); };
+    kbDropdown.appendChild(div);
+  });
+}
+
+function renderSelectedTags() {
+  if (selectedSlugs.length === 0) {
+    kbBox.innerHTML = '<span class="placeholder">请选择知识库...</span>';
+    return;
+  }
+  let html = "";
+  selectedSlugs.forEach(slug => {
+    const w = workspaceList.find(x => x.slug === slug);
+    if (!w) return;
+    html += '<span class="kb-tag">' + escapeHtml(w.name) +
+            '<span class="close" onclick="event.stopPropagation();toggleWorkspace(\'' + slug + '\')">×</span></span>';
+  });
+  const rest = workspaceList.length - selectedSlugs.length;
+  if (rest > 0) html += '<span class="kb-tag more">+' + rest + "</span>";
+  kbBox.innerHTML = html;
+}
+
+function toggleWorkspace(slug) {
+  const i = selectedSlugs.indexOf(slug);
+  if (i > -1) selectedSlugs.splice(i, 1);
+  else selectedSlugs.push(slug);
+  renderDropdown();
+  renderSelectedTags();
+}
+
+function toggleDropdown(e) {
+  e.stopPropagation();
+  kbDropdown.classList.toggle("show");
+}
+document.addEventListener("click", function () { kbDropdown.classList.remove("show"); });
+
+/* ================= 三、发送 ================= */
+input.addEventListener("input", updateSendState);
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendQuestion(); }
+});
+
+function updateSendState() {
+  if (input.value.trim() || pendingImage) sendBtn.classList.add("active");
+  else sendBtn.classList.remove("active");
+}
+
+function askSuggestion(el) {
+  const text = el.querySelector("span").innerText.trim();
+  input.value = text;
+  updateSendState();
+  sendQuestion();
+}
+
+/* 历史兼容：旧版按关键词选“主知识库”，现在检索统一由后端 RagService 负责，不再用它决定只查哪个库 */
+function choosePrimary(picked, question) {
+  if (!picked || !picked.length) return null;
+  const q = String(question || "");
+  const rules = [
+    { ask: /高血压|血压|眩晕|头痛/, name: /高血压/ },
+    { ask: /糖尿病|血糖|消渴/, name: /糖尿病/ },
+    { ask: /冠心病|胸痛|心绞痛|心悸|心梗/, name: /冠心病/ }
+  ];
+  for (let i = 0; i < rules.length; i++) {
+    if (rules[i].ask.test(q)) {
+      const hit = picked.find(w => rules[i].name.test(w.name || ""));
+      if (hit) return hit;
+    }
+  }
+  return picked[0];
+}
+
+function chooseFinalResult(results, primary) {
+  if (!results.length) return null;
+  const primaryHit = primary
+    ? results.find(r => r.name === primary.name && String(r.text || "").trim())
+    : null;
+  if (primaryHit && primaryHit.text.trim().length >= 240) return primaryHit;
+  return results.reduce((a, b) => (b.text.length > a.text.length ? b : a));
+}
+
+function sourceKey(s) {
+  return [s.workspace || "", s.title || "", String(s.text || "").slice(0, 80)].join("|");
+}
+
+function mergeSourcesIntoCurrent(list, workspaceName) {
+  const items = Array.isArray(list) ? list : [];
+  if (!items.length) return;
+  const seen = new Set(currentSources.map(sourceKey));
+  items.forEach(s => {
+    const item = Object.assign({}, s, { workspace: workspaceName || s.workspace || "知识库" });
+    const key = sourceKey(item);
+    if (!seen.has(key)) {
+      seen.add(key);
+      currentSources.push(item);
+    }
+  });
+}
+
+async function sendQuestion() {
+  const question = input.value.trim();
+  const device = document.getElementById("deviceInput").value.trim();
+  if ((!question && !pendingImage) || sending) return;
+  if (selectedSlugs.length === 0) { alert("请先选择至少一个知识库"); return; }
+
+  const attachedImage = pendingImage ? { full: pendingImage.full, thumb: pendingImage.thumb, name: pendingImage.name } : null;
+  const displayQuestion = question || "请根据这张图片说明";
+  sending = true;
+  sendBtn.disabled = true;
+  if (window.WhalePet) window.WhalePet.stop(true);
+  if (window.WhalePet && window.WhalePet.setThinking) window.WhalePet.setThinking();
+
+  let ui = null;
+  try {
+    const fullQuestion = buildContextPrompt(displayQuestion, device);
+    const retrievalQuery = buildRetrievalQuery(displayQuestion);
+
+    await ensureSession(displayQuestion).catch(() => showToast("会话创建失败，本次对话不会保存"));
+
+    hideWelcome();
+    lastQuestion = displayQuestion;
+    feedbackState = "none";
+    addUserMsg(displayQuestion, attachedImage ? attachedImage.thumb : "", attachedImage ? attachedImage.name : "");
+    input.value = "";
+    if (attachedImage) clearPendingImage();
+    updateSendState();
+
+    await appendMessage("user", displayQuestion, [], attachedImage ? attachedImage.thumb : "", attachedImage ? attachedImage.name : "").catch(() => {});
+
+    const picked = workspaceList.filter(w => selectedSlugs.includes(w.slug));
+    ui = createStreamUi();
+
+    currentSources = [];
+    lastAnswer = "";
+
+    // 统一 RAG：后端把多个知识源的召回片段合并、去重、重排后，只生成一份答案。
+    // 有图片时走 /image-stream：先识别图片，只有医学内容且知识库命中才生成；普通图片直接安全兜底。
+    const result = attachedImage
+      ? await streamRagImage(attachedImage.full, question, fullQuestion, picked.map(w => w.slug), ui.body, ui.analysis)
+      : await streamRag(fullQuestion, retrievalQuery, picked.map(w => w.slug), ui.body);
+
+    lastAnswer = (result.text || "").trim();
+    currentSources = Array.isArray(result.sources) ? result.sources : [];
+    if (!lastAnswer) {
+      lastAnswer = attachedImage
+        ? "图片已识别，但知识库中没有找到足够相关的资料，不能据此给出判断。"
+        : "资料中未找到足够信息回答该问题。";
+    }
+
+    ui.body.innerHTML = formatAnswer(lastAnswer);
+    finishStreamUi(ui, 1, []);
+    if (window.WhalePet) window.WhalePet.onAnswer(lastAnswer);
+
+    // 先交付答案和朗读，再保存历史；保存失败不影响本次回答。
+    await appendMessage("assistant", lastAnswer, currentSources).catch(() => {
+      showToast("回答已生成，但保存到历史会话失败");
+    });
+    updateCtxBadge();
+    await loadSessions(false);
+
+  } catch (e) {
+    const errText = "回答失败：" + (e.message || "未知错误");
+    if (ui && !lastAnswer) finishStreamUi(ui, 0, [], { errorText: errText });
+    showToast(errText);
+  } finally {
+    sending = false;
+    sendBtn.disabled = false;
+    updateSendState();
+  }
+}
+
+/* 把当前会话最近几轮问答拼成提示词，让模型知道“刚才在聊什么” */
+function buildContextPrompt(question, device) {
+  const dev = device ? ("【设备型号：" + device + "】") : "";
+
+  const pairs = [];
+  let pendingUser = null;
+  currentMessages.forEach(m => {
+    if (m.role === "user") pendingUser = m.content;
+    else if (m.role === "assistant" && pendingUser) {
+      pairs.push({ q: pendingUser, a: m.content });
+      pendingUser = null;
+    }
+  });
+
+  const turns = pairs.slice(-CTX_MAX_TURNS);
+  if (!turns.length) return dev + question;
+
+  const rendered = turns.map((t, i) => {
+    const a = t.a.length > CTX_ANSWER_CHARS ? t.a.slice(0, CTX_ANSWER_CHARS) + "……" : t.a;
+    return "第" + (i + 1) + "轮\n用户：" + t.q + "\n助手：" + a;
+  }).join("\n\n");
+
+  return (
+    "下面是本次会话此前的对话记录，请结合上下文理解当前的追问；" +
+    "如果当前问题本身已经表述完整，可以不依赖历史。\n\n" +
+    rendered +
+    "\n\n" + dev + "【当前问题】" + question
+  );
+}
+
+/* 检索用的查询改写：把最近两轮用户问题拼进来，避免“那怎么办”这类追问检索不到上文 */
+function buildRetrievalQuery(question) {
+  const recent = currentMessages
+    .filter(m => m.role === "user" && m.content)
+    .slice(-2)
+    .map(m => String(m.content).slice(0, 80));
+  if (!recent.length) return question;
+  return recent.join("；") + "；" + question;
+}
+
+function updateCtxBadge() {
+  const el = document.getElementById("ctxBadge");
+  if (!el) return;
+  const turns = currentMessages.filter(m => m.role === "user").length;
+  el.textContent = "上下文 " + turns + " 轮";
+  el.classList.toggle("off", turns === 0);
+  el.title = turns
+    ? "当前会话共 " + turns + " 轮问答；发送时只携带最近 " + CTX_MAX_TURNS + " 轮（每轮回答截取 " + CTX_ANSWER_CHARS + " 字）"
+    : "多轮上下文记忆：提问后自动累积";
+}
+
+/* 统一 RAG 流式请求：后端先合并多知识源，再只生成一份答案 */
+async function streamRag(message, query, slugs, bodyNode) {
+  return streamRagRequest("/stream", {
+    message: message,
+    query: query,
+    slugs: slugs
+  }, bodyNode, null);
+}
+
+/* 图片问答：先由后端识别图片，再检索知识库；识别结果通过 imageAnalysis 事件先到前端 */
+async function streamRagImage(image, question, message, slugs, bodyNode, analysisNode) {
+  return streamRagRequest("/image-stream", {
+    image: image,
+    question: question,
+    message: message,
+    slugs: slugs
+  }, bodyNode, analysisNode);
+}
+
+async function streamRagRequest(path, payload, bodyNode, analysisNode) {
+  const renderer = makeRenderer(bodyNode);
+  let res;
+
+  if (!streamEnabled) {
+    bodyNode.innerHTML = '<p style="color:#8a93a0;font-size:13px">已关闭流式生成，正在等待完整回答…</p>';
+  }
+
+  try {
+    res = await fetch(RAG_API + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    bodyNode.innerHTML = '<p style="color:#ff4d4f;font-size:13px">网络请求失败：' + escapeHtml(e.message) + "</p>";
+    throw e;
+  }
+
+  if (!res.ok) {
+    bodyNode.innerHTML = '<p style="color:#ff4d4f;font-size:13px">接口返回状态码 ' + res.status + "，请检查后端服务是否启动</p>";
+    throw new Error("HTTP " + res.status);
+  }
+  if (!res.body) {
+    bodyNode.innerHTML = '<p style="color:#ff4d4f;font-size:13px">当前浏览器不支持流式读取，请使用 Edge 或 Chrome</p>';
+    throw new Error("no stream");
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buf = "";
+  let full = "";
+  let analysis = null;
+  const sources = [];
+
+  while (true) {
+    const step = await reader.read();
+    if (step.done) break;
+    buf += decoder.decode(step.value, { stream: true });
+
+    let nl;
+    while ((nl = buf.indexOf("\n")) >= 0) {
+      const raw = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!raw.startsWith("data:")) continue;
+
+      const payloadText = raw.slice(5).trim();
+      if (!payloadText || payloadText === "[DONE]") continue;
+
+      let obj;
+      try { obj = JSON.parse(payloadText); } catch (err) { continue; }
+
+      if (obj.type === "imageAnalysis") {
+        analysis = obj;
+        renderImageAnalysis(analysisNode, obj);
+      } else if (obj.type === "textResponseChunk") {
+        if (obj.error) throw new Error(obj.errorMessage || obj.error || "模型返回错误");
+        if (obj.textResponse) {
+          full += obj.textResponse;
+          if (streamEnabled) renderer.render(full);
+        }
+      } else if (obj.type === "finalizeResponseStream") {
+        if (Array.isArray(obj.sources)) obj.sources.forEach(s => sources.push(s));
+      }
+    }
+  }
+
+  renderer.done(full);
+  return { text: full, sources: sources, analysis: analysis };
+}
+
+/* 帧节流渲染器：避免每个字都重排整段 */
+function makeRenderer(node) {
+  let pending = "";
+  let scheduled = false;
+  let started = false;
+  return {
+    render(text) {
+      pending = text;
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => {
+        if (!scheduled) return;
+        scheduled = false;
+        if (!started) {
+          started = true;
+          const avatar = node.closest(".message-item")?.querySelector(".ai-avatar");
+          if (avatar) avatar.classList.remove("thinking");
+        }
+        node.innerHTML = formatAnswer(pending) + '<span class="cursor"></span>';
+        scrollChatToBottom();
+      });
+    },
+    done(text) {
+      scheduled = false;
+      pending = "";
+      node.innerHTML = formatAnswer(text || "");
+    }
+  };
+}
+
+/* ================= 四、渲染 ================= */
+function hideWelcome() {
+  if (welcomeCard) welcomeCard.style.display = "none";
+}
+
+function addUserMsg(text, imageData, imageName) {
+  const div = document.createElement("div");
+  div.className = "message-item user";
+  const hasImage = !!(imageData && String(imageData).startsWith("data:image/"));
+  const hasText = !!(text && String(text).trim());
+  const bubbleClass = "user-bubble" + (hasImage && !hasText ? " image-only" : "");
+  let html = '<div class="' + bubbleClass + '">';
+  if (hasImage) {
+    html += '<img class="msg-image" src="' + escapeHtml(imageData) + '" alt="' +
+      escapeHtml(imageName || "用户上传图片") + '" loading="lazy">';
+  }
+  if (hasText) html += escapeHtml(text);
+  html += "</div>";
+  div.innerHTML = html;
+  chatWrapper.appendChild(div);
+  scrollChatToBottom(true);
+}
+
+function createStreamUi() {
+  const item = document.createElement("div");
+  item.className = "message-item ai";
+  item.innerHTML =
+    '<div class="ai-avatar thinking"><img src="assets/whale-avatar.png" alt="鲸鱼娘"></div>' +
+    '<div class="ai-text">' +
+      '<div class="image-analysis-card" style="display:none">' +
+        '<div class="analysis-title"><svg viewBox="0 0 16 16" fill="none"><rect x="1.8" y="2.6" width="12.4" height="10.8" rx="2" stroke="currentColor" stroke-width="1.2"/><circle cx="5.5" cy="6.3" r="1.1" stroke="currentColor" stroke-width="1"/><path d="M2.2 11.2l3.1-3 2.3 2.2 2.4-2.7 3.8 4" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><span class="analysis-title-text">图片识别</span></div>' +
+        '<div class="analysis-body"></div>' +
+      '</div>' +
+      '<div class="stream-body"><span class="thinking">正在识别图片并检索知识库…</span></div>' +
+      '<div class="msg-actions" style="display:none"></div>' +
+    '</div>';
+
+  chatWrapper.appendChild(item);
+
+  const body = item.querySelector(".stream-body");
+  const analysis = item.querySelector(".image-analysis-card");
+  scrollChatToBottom();
+  return { item, body, analysis };
+}
+
+function renderImageAnalysis(node, data) {
+  if (!node || !data) return;
+  const body = node.querySelector(".analysis-body");
+  const title = node.querySelector(".analysis-title-text");
+  const isMedical = !!data.medicalImage;
+  if (title) title.textContent = (isMedical ? "图片识别 · " : "图片内容 · ") + (data.imageType || "其他");
+  let text = data.summary || "";
+  if (data.visibleText) text += (isMedical ? "\n识别文字：" : "\n图片文字：") + data.visibleText;
+  if (data.visualFindings) text += (isMedical ? "\n可见内容：" : "\n图片内容：") + data.visualFindings;
+  if (Array.isArray(data.searchTerms) && data.searchTerms.length) text += "\n检索关键词：" + data.searchTerms.join("、");
+  if (data.searchQuery) text += "\n检索短句：" + data.searchQuery;
+  body.textContent = text;
+  node.style.display = "";
+  scrollChatToBottom();
+}
+
+function finishStreamUi(ui, okCount, failNames, opts) {
+  const bar = ui.item.querySelector(".msg-actions");
+  const avatar = ui.item.querySelector(".ai-avatar");
+  const pendingSources = !!(opts && opts.pendingSources);
+  if (avatar) avatar.classList.remove("thinking");
+
+  if (okCount === 0) {
+    const message = (opts && opts.errorText) || "请求失败：暂时没有拿到回答，请确认 AnythingLLM 正在运行、API 密钥正确。";
+    ui.body.innerHTML = '<p style="color:#ff4d4f">' + escapeHtml(message) + "</p>";
+    return;
+  }
+
+  if (failNames.length) {
+    const p = document.createElement("p");
+    p.style.cssText = "color:#faad14;font-size:13px;margin-top:8px;";
+    p.textContent = "部分资料检索未返回，答案可能不完整。";
+    ui.item.querySelector(".ai-text").insertBefore(p, bar);
+  }
+
+  bar.style.display = "flex";
+  bar.innerHTML =
+    '<span class="action-btn" onclick="openSourcePanel()">' +
+      '<svg viewBox="0 0 16 16" fill="none"><rect x="2.4" y="2.4" width="11.2" height="11.2" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.2"/></svg>' +
+      '<span class="cite-label">' + citationLabel(currentSources) + '</span>' +
+    "</span>" +
+    '<span class="action-btn" onclick="copyAnswer(this)">' +
+      '<svg viewBox="0 0 16 16" fill="none"><rect x="5" y="2.4" width="8.6" height="9.6" rx="1.6" stroke="currentColor" stroke-width="1.2"/><path d="M11 12v1.6H3.4V5.4H5" stroke="currentColor" stroke-width="1.2"/></svg>' +
+      "复制回答" +
+    "</span>" +
+    '<span class="action-btn feedback-btn" onclick="sendFeedback(\'helpful\', this)">有帮助</span>' +
+    '<span class="action-btn feedback-btn" onclick="sendFeedback(\'not_helpful\', this)">未解决</span>' +
+    '<span style="margin-left:auto;color:' + (pendingSources ? "#8c96a5" : "#52c41a") + '">' +
+      (pendingSources ? "● 引用整理中…" : "● 已完成") +
+    "</span>";
+
+  scrollChatToBottom();
+}
+
+async function postFeedback(rating, reason, question, answer, sources) {
+  const res = await fetch(KB_API + "/feedback", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      sessionId: currentSessionId,
+      question: String(question || lastQuestion).slice(0, 2000),
+      answer: String(answer || lastAnswer).slice(0, 20000),
+      rating: rating,
+      reason: String(reason || "").slice(0, 500),
+      sources: sources || currentSources
+    })
+  });
+  if (!res.ok) {
+    let msg = "反馈提交失败";
+    try { const err = await res.json(); msg = err.message || msg; } catch (e) {}
+    throw new Error(msg);
+  }
+  return res.json();
+}
+
+function markFeedbackDone(btn, text) {
+  feedbackState = "done";
+  if (!btn) return;
+  btn.dataset.feedbackDone = "1";
+  delete btn.dataset.feedbackBusy;
+  const bar = btn.closest(".msg-actions");
+  if (!bar) return;
+  bar.querySelectorAll(".feedback-btn").forEach(b => {
+    if (b === btn) {
+      b.textContent = text;
+      b.style.color = "#52c41a";
+      b.style.pointerEvents = "none";
+    } else {
+      b.style.display = "none";
+    }
+  });
+}
+
+function sendFeedback(rating, btn, question, answer, sources) {
+  const q = question || lastQuestion;
+  const a = answer || lastAnswer;
+  const src = sources || currentSources;
+  if (!btn) return;
+  if (btn.dataset.feedbackDone === "1" || btn.dataset.feedbackBusy === "1") {
+    showToast("这条回答已经反馈过了");
+    return;
+  }
+  if (!q) { showToast("没有找到对应的问题，暂不能反馈"); return; }
+
+  if (rating === "helpful") {
+    btn.dataset.feedbackBusy = "1";
+    postFeedback("helpful", "", q, a, src)
+      .then(() => { markFeedbackDone(btn, "✓ 有帮助"); showToast("感谢反馈，已记录"); })
+      .catch(e => { delete btn.dataset.feedbackBusy; showToast(e.message || "反馈提交失败"); });
+    return;
+  }
+
+  showModal({
+    title: "这条回答哪里没解决？",
+    text: "可补充一句原因（选填），后台会汇总成知识库补充清单。",
+    input: true,
+    value: "",
+    okText: "提交反馈",
+    onOk: async (val) => {
+      if (btn.dataset.feedbackDone === "1" || btn.dataset.feedbackBusy === "1") return;
+      btn.dataset.feedbackBusy = "1";
+      try {
+        await postFeedback("not_helpful", (val || "").trim(), q, a, src);
+        markFeedbackDone(btn, "✓ 已反馈");
+        closeModal();
+        showToast("已记录，感谢你帮知识库发现问题");
+      } catch (e) {
+        delete btn.dataset.feedbackBusy;
+        showToast(e.message || "反馈提交失败，请稍后重试");
+      }
+    }
+  });
+}
+
+function refreshCitationCount(ui) {
+  if (!ui || !ui.item) return;
+  const label = ui.item.querySelector(".cite-label");
+  if (label) label.textContent = citationLabel(currentSources);
+}
+
+function formatAnswer(text) {
+  const raw = String(text || "").replace(/\r/g, "");
+  const lines = raw.split("\n");
+  let html = "";
+  let list = null;
+  let olSeq = 0;
+
+  function closeList() {
+    if (list) {
+      html += "</" + list + ">";
+      list = null;
+    }
+  }
+
+  function inline(s) {
+    return s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = escapeHtml(lines[i]).trim();
+    if (!line) { closeList(); continue; }
+
+    let m = line.match(/^#{1,4}\s+(.+)$/);
+    if (m) {
+      closeList();
+      olSeq = 0;
+      html += "<h4>" + inline(m[1]) + "</h4>";
+      continue;
+    }
+
+    m = line.match(/^(一|二|三|四|五|六|七|八|九|十)、(.+)$/);
+    if (m) {
+      closeList();
+      olSeq = 0;
+      html += "<h4>" + inline(m[1] + "、" + m[2]) + "</h4>";
+      continue;
+    }
+
+    m = line.match(/^[-*]\s+(.+)$/);
+    if (m) {
+      if (list !== "ul") { closeList(); html += "<ul>"; list = "ul"; }
+      html += "<li>" + inline(m[1]) + "</li>";
+      continue;
+    }
+
+    m = line.match(/^\d+[.、]\s+(.+)$/);
+    if (m) {
+      if (list !== "ol") {
+        closeList();
+        html += "<ol" + (olSeq > 0 ? ' start="' + (olSeq + 1) + '"' : "") + ">";
+        list = "ol";
+      }
+      olSeq++;
+      html += "<li>" + inline(m[1]) + "</li>";
+      continue;
+    }
+
+    if (/^-{3,}$/.test(line)) {
+      closeList();
+      olSeq = 0;
+      html += "<hr>";
+      continue;
+    }
+
+    closeList();
+    html += "<p>" + inline(line) + "</p>";
+  }
+  closeList();
+  return '<div class="answer-md">' + html + "</div>";
+}
+
+/* ================= 五、输入区按钮 ================= */
+function pickImage() {
+  if (sending) return;
+  imageInput.click();
+}
+
+function onImageSelected(event) {
+  const file = event.target.files && event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  attachImageFile(file);
+}
+
+async function attachImageFile(file) {
+  if (sending) return;
+  if (!file.type || !file.type.startsWith("image/")) {
+    showToast("请选择 JPG、PNG 或 WEBP 图片");
+    return;
+  }
+  if (file.size > 20 * 1024 * 1024) {
+    showToast("原图超过 20MB，请先压缩后再上传");
+    return;
+  }
+
+  const btn = document.getElementById("btnImage");
+  if (btn) { btn.disabled = true; btn.classList.add("loading"); }
+  try {
+    // 原图只用于本次识别，压缩到 1400px；历史里只存 320px 缩略图，避免数据库膨胀。
+    const full = await compressImage(file, 1400, 0.86);
+    const thumb = await compressImage(file, 320, 0.78);
+    pendingImage = { full: full, thumb: thumb, name: file.name || "图片", mime: "image/jpeg" };
+    renderPendingImage();
+    updateSendState();
+    showToast("图片已添加，发送后先识别图片，再检索知识库");
+  } catch (e) {
+    showToast("图片读取失败：" + (e.message || "请换一张 JPG/PNG 图片"));
+  } finally {
+    if (btn) { btn.disabled = false; btn.classList.remove("loading"); }
+  }
+}
+
+function loadImageElement(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("图片格式无法解析")); };
+    img.src = url;
+  });
+}
+
+async function compressImage(file, maxSide, quality) {
+  const img = await loadImageElement(file);
+  const width = img.naturalWidth || img.width;
+  const height = img.naturalHeight || img.height;
+  if (!width || !height) throw new Error("图片尺寸无效");
+  const scale = Math.min(1, maxSide / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("浏览器不支持图片压缩");
+  // 透明 PNG 转 JPEG 时铺白底，避免医学报告/药盒图片变黑。
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", quality);
+}
+
+function renderPendingImage() {
+  if (!pendingImage || !imagePreview) return;
+  imagePreviewImg.src = pendingImage.thumb;
+  imagePreviewName.textContent = pendingImage.name;
+  imagePreview.classList.add("show");
+}
+
+function clearPendingImage() {
+  pendingImage = null;
+  if (imageInput) imageInput.value = "";
+  if (imagePreview) imagePreview.classList.remove("show");
+  if (imagePreviewImg) imagePreviewImg.removeAttribute("src");
+  updateSendState();
+}
+
+function clearInput() {
+  input.value = "";
+  clearPendingImage();
+  updateSendState();
+  input.focus();
+}
+
+/* 支持直接 Ctrl+V 粘贴截图，行为与豆包/DeepSeek 的图片输入一致 */
+input.addEventListener("paste", event => {
+  const items = event.clipboardData && event.clipboardData.items;
+  if (!items) return;
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i];
+    if (item.type && item.type.startsWith("image/")) {
+      const file = item.getAsFile();
+      if (file) {
+        event.preventDefault();
+        attachImageFile(file);
+      }
+      break;
+    }
+  }
+});
+
+function speakLast() {
+  if (!lastAnswer) { alert("当前还没有可朗读的回答，先提问一次吧"); return; }
+  if (!("speechSynthesis" in window)) { alert("当前浏览器不支持语音播报"); return; }
+
+  // 统一交给鲸鱼娘：她负责语音、口型、状态条和停止按钮
+  if (window.WhalePet) {
+    window.WhalePet.setLastText(lastAnswer);
+    window.WhalePet.toggle(lastAnswer);
+    return;
+  }
+
+  const btn = document.getElementById("btnSpeak");
+  if (speechSynthesis.speaking) {
+    speechSynthesis.cancel();
+    btn.classList.remove("on");
+    return;
+  }
+  const clean = lastAnswer.replace(/[*#]/g, "").replace(/\n+/g, "。");
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = "zh-CN";
+  u.rate = 1;
+  u.onend = () => btn.classList.remove("on");
+  u.onerror = () => btn.classList.remove("on");
+  btn.classList.add("on");
+  speechSynthesis.speak(u);
+}
+
+function syncMicUi() {
+  const pill = document.getElementById("pillVoice");
+  if (pill) pill.classList.toggle("on", micOn);
+}
+
+function toggleMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const btn = document.getElementById("btnMic");
+
+  if (!SR) {
+    alert("当前浏览器不支持语音输入，请使用 Edge 或 Chrome 打开本页面");
+    return;
+  }
+  if (micOn && recognition) {
+    recognition.stop();
+    return;
+  }
+  recognition = new SR();
+  recognition.lang = "zh-CN";
+  recognition.interimResults = false;
+  recognition.continuous = false;
+
+  recognition.onstart = () => { micOn = true; btn.classList.add("on"); syncMicUi(); };
+  recognition.onerror = (e) => {
+    micOn = false;
+    btn.classList.remove("on");
+    syncMicUi();
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      alert("麦克风权限被拒绝，请允许浏览器使用麦克风后重试");
+    }
+  };
+  recognition.onend = () => { micOn = false; btn.classList.remove("on"); syncMicUi(); };
+  recognition.onresult = (e) => {
+    const text = e.results[0][0].transcript;
+    input.value = (input.value ? input.value + " " : "") + text;
+    updateSendState();
+  };
+
+  try { recognition.start(); }
+  catch (err) { alert("语音输入启动失败：" + err.message); }
+}
+
+/* ================= 六、引用面板 ================= */
+function cleanSourceSnippet(text, maxLen) {
+  let s = String(text == null ? "" : text);
+  s = s.replace(/<document_metadata[\s\S]*?<\/document_metadata>/gi, " ");
+  s = s.replace(/<document_metadata[\s\S]*$/gi, " ");
+  s = s.replace(/<[^>]+>/g, " ");
+  s = s.replace(/\s+/g, " ").replace(/^[#>*\-\s]+/, "").trim();
+  if (s.length > maxLen) s = s.substring(0, maxLen).replace(/[，、；：,;:.\s]+$/, "");
+  return s;
+}
+
+function openSourcePanel(list) {
+  const data = Array.isArray(list) ? list : currentSources;
+  sourcePanelData = data.slice();
+  sourceList.innerHTML = "";
+  const summaryEl = document.getElementById("sourceSummary");
+  if (summaryEl) {
+    summaryEl.textContent = data.length
+      ? ("共 " + data.length + " 个片段 · 来自 " + uniqueSourceCount(data) + " 篇资料")
+      : "本次回答没有返回引用来源";
+  }
+  if (data.length === 0) {
+    sourceList.innerHTML = '<div style="color:#999;font-size:13px;">本次回答没有返回引用来源</div>';
+  }
+  data.forEach((s, i) => {
+    const div = document.createElement("div");
+    div.className = "source-item";
+    div.innerHTML =
+      '<div class="source-title">资料' + (i + 1) + "：" + escapeHtml(s.title || "未命名文档") + "</div>" +
+      (s.workspace ? '<div class="source-ws">来自：' + escapeHtml(s.workspace) + "</div>" : "") +
+      (s.text ? '<div class="source-desc">' + escapeHtml(cleanSourceSnippet(s.text, 120)) + "...</div>" : "") +
+      '<div class="source-score">匹配度：' + (s.score ? Math.round(s.score * 100) : 0) + "%</div>" +
+      '<span class="source-link" onclick="openOriginalSource(' + i + ')">查看原文并定位 ›</span>';
+    sourceList.appendChild(div);
+  });
+  sourcePanel.classList.add("open");
+}
+function closeSourcePanel() { sourcePanel.classList.remove("open"); }
+
+/* 引用原文：后端只读“知识库源文档”目录，前端按片段前缀定位并高亮。 */
+function closeDocReader() {
+  document.getElementById("docReaderMask").classList.remove("show");
+  document.getElementById("docReaderBody").innerHTML = "";
+}
+
+function locateCitationSnippet(content, text) {
+  const base = cleanSourceSnippet(text, 160).trim();
+  if (!base) return null;
+
+  // 先按原文精确匹配；命中不了再按“折叠空白”的文本匹配，并把位置映射回原文。
+  let direct = content.indexOf(base);
+  if (direct >= 0) return { start: direct, length: base.length };
+
+  let normalized = "";
+  const map = [];
+  let lastWasSpace = false;
+  for (let i = 0; i < content.length; i++) {
+    const ch = content[i];
+    if (/\s/.test(ch)) {
+      if (normalized && !lastWasSpace) {
+        normalized += " ";
+        map.push(i);
+        lastWasSpace = true;
+      }
+    } else {
+      normalized += ch;
+      map.push(i);
+      lastWasSpace = false;
+    }
+  }
+  const at = normalized.indexOf(base);
+  if (at >= 0 && at + base.length <= map.length) {
+    return {
+      start: map[at],
+      length: map[at + base.length - 1] - map[at] + 1
+    };
+  }
+  return null;
+}
+
+async function openOriginalSource(index) {
+  const item = sourcePanelData[index];
+  if (!item || !item.title) { showToast("这条引用没有文档标题"); return; }
+  const mask = document.getElementById("docReaderMask");
+  const titleEl = document.getElementById("docReaderTitle");
+  const metaEl = document.getElementById("docReaderMeta");
+  const bodyEl = document.getElementById("docReaderBody");
+  titleEl.textContent = item.title;
+  metaEl.textContent = item.workspace || "";
+  bodyEl.innerHTML = '<div class="doc-reader-empty">正在读取原文…</div>';
+  mask.classList.add("show");
+
+  try {
+    const url = KB_API + "/rag/document?title=" + encodeURIComponent(item.title) +
+      "&workspace=" + encodeURIComponent(item.workspace || "");
+    const res = await fetch(url, { headers: { "Accept": "application/json" } });
+    if (!res.ok) {
+      let msg = "原文读取失败";
+      try { const err = await res.json(); msg = err.message || msg; } catch (e) {}
+      bodyEl.innerHTML = '<div class="doc-reader-empty">' + escapeHtml(msg) + "</div>";
+      return;
+    }
+    const data = await res.json();
+    const content = String(data.content || "");
+    const found = locateCitationSnippet(content, item.text || "");
+    if (found) {
+      bodyEl.innerHTML =
+        escapeHtml(content.slice(0, found.start)) +
+        '<mark id="docReaderMark">' + escapeHtml(content.slice(found.start, found.start + found.length)) + "</mark>" +
+        escapeHtml(content.slice(found.start + found.length));
+    } else {
+      bodyEl.innerHTML = escapeHtml(content);
+    }
+    metaEl.textContent = (item.workspace ? item.workspace + " · " : "") + (data.relativePath || data.fileName || "");
+    setTimeout(() => {
+      const mark = document.getElementById("docReaderMark");
+      if (mark) mark.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 120);
+  } catch (e) {
+    bodyEl.innerHTML = '<div class="doc-reader-empty">原文读取失败：' + escapeHtml(e.message) + "</div>";
+  }
+}
+
+
+/* ================= 七、其他 ================= */
+function copyAnswer(btn) {
+  const wrap = btn.closest(".ai-text");
+  const clone = wrap.cloneNode(true);
+  const acts = clone.querySelector(".msg-actions");
+  if (acts) acts.remove();
+  navigator.clipboard.writeText(clone.innerText.trim()).then(() => {
+    const old = btn.innerHTML;
+    btn.innerHTML = "✅ 已复制";
+    setTimeout(() => btn.innerHTML = old, 1500);
+  });
+}
+
+function openAdmin() { window.open("http://localhost:5100/hlk/dashboard", "_blank"); }
+
+function escapeHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+/* ================= 八、欢迎卡片四个功能按钮 =================
+   每个按钮都有独立入口函数，后面接真实功能只改对应函数即可
+   ============================================================ */
+
+// 知识库检索
+function pillKbSearch(ev) {
+  if (ev) ev.stopPropagation();
+  kbDropdown.classList.add("show");
+  showToast("已展开知识库选择，可勾选参与检索的知识库");
+  // 已支持在知识库 chip 中增删参与检索的知识源；分库权重/TopN 可作为后续扩展
+}
+
+// 流式生成：真正切换“逐字输出 / 完整回答一次性显示”
+function pillStreamGen() {
+  streamEnabled = !streamEnabled;
+  const btn = document.getElementById("pillStream");
+  const label = document.getElementById("pillStreamLabel");
+  if (btn) {
+    btn.classList.toggle("off", !streamEnabled);
+    btn.setAttribute("aria-pressed", streamEnabled ? "true" : "false");
+  }
+  if (label) label.textContent = streamEnabled ? "流式生成 · 开" : "流式生成 · 关";
+  showToast(streamEnabled
+    ? "已开启流式生成，回答会逐字实时输出"
+    : "已关闭流式生成，回答生成完成后一次性显示");
+}
+
+// 引用溯源：没有引用时也打开面板，给出明确的空状态，而不是只在角落弹一句提示
+function pillCitation() {
+  openSourcePanel(currentSources);
+  if (currentSources.length === 0) {
+    showToast("当前还没有引用来源，先提一个问题；回答返回后这里会显示原文定位");
+  }
+}
+
+// 语音问答
+function pillVoice() {
+  const wasOn = micOn;
+  toggleMic();
+  setTimeout(() => {
+    syncMicUi();
+    if (!wasOn && micOn) showToast("语音输入已开启，请对着麦克风说话");
+    else if (wasOn && !micOn) showToast("语音输入已停止");
+  }, 260);
+  // 语音输入走浏览器识别，回答朗读走本地 tts-server（3002）
+}
+
+// 统一轻提示
+function showToast(msg, duration) {
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove("show"), duration || 2000);
+}
+
+/* 启动 */
+updateSendState();
+updateCtxBadge();
+renderSessionList();
+loadSessions(true);
+loadWorkspaces();
+loadDeviceOptions();
+input.focus();
+</script>
+</body>
+</html>

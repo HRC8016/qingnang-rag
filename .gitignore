@@ -1,0 +1,49 @@
+# ========== 本机敏感配置：绝对不要提交 ==========
+config/local.env
+config/*.local
+# AnythingLLM / 大模型 API Key、数据库密码不要写进任何源码
+*.env
+!*.env.example
+
+# ========== 运行日志与备份 ==========
+backups/
+logs/
+*.log
+server.err.log
+server.out.log
+backend.out.log
+backend.err.log
+
+# ========== 一键部署包（体积大，单独发给同学，不进代码仓库）==========
+部署包构建/
+青囊智答-一键部署包-*.zip
+
+# ========== 图片问答调试产物（只允许放在 tests/ 下，根目录不再堆放）==========
+/*.sse
+/*.err
+/*-payload.json
+/*-test.json
+/*-test.out
+/*.out
+vision-parts/
+tts-cache/
+
+# ========== 构建产物与依赖 ==========
+hlk-server/target/
+hlk-admin/node_modules/
+hlk-admin/.vite/
+
+# ========== 导出文件与临时资料 ==========
+exports/*
+!exports/.gitkeep
+文档资料/临时测试/
+文档资料/运行日志/
+
+# ========== IDE / 系统 / 临时文件 ==========
+.idea/
+.vscode/
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini
