@@ -37,7 +37,7 @@ ollama pull qwen2.5vl:3b                # 图片理解，可选，仅图片问�
 1. **获取代码**
 
    ```powershell
-   git clone https://github.com/HRC8016/qingnang-rag.git
+   git clone https://gitee.com/HUANGRONGCHANG/qingnang-rag.git
    cd qingnang-rag
    ```
 
