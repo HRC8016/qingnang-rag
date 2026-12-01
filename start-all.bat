@@ -36,26 +36,54 @@ if errorlevel 1 (
 )
 
 echo [3/6] 启动后端接口 (8080) ...
-start "青囊 Server :8080" "%ROOT%hlk-server\start-server.bat"
-timeout /t 12 /nobreak >nul
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "if(Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue){ exit 0 } else { exit 1 }"
+if errorlevel 1 (
+  start "青囊 Server :8080" "%ROOT%hlk-server\start-server.bat"
+  timeout /t 12 /nobreak >nul
+) else (
+  echo   OK: 8080 已在运行，跳过启动^(需要重启请先运行 stop-all.bat^)
+)
 
 echo [4/6] 启动管理后台 (5100) ...
-if exist "%ROOT%hlk-admin\node_modules\vite\bin\vite.js" (
-  start "青囊 Admin :5100" "%ROOT%hlk-admin\start-admin.bat"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "if(Get-NetTCPConnection -LocalPort 5100 -State Listen -ErrorAction SilentlyContinue){ exit 0 } else { exit 1 }"
+if errorlevel 1 (
+  if exist "%ROOT%hlk-admin\node_modules\vite\bin\vite.js" (
+    start "青囊 Admin :5100" "%ROOT%hlk-admin\start-admin.bat"
+  ) else (
+    echo   未检测到前端依赖, 后台改由后端托管: http://localhost:8080/hlk/dashboard
+  )
 ) else (
-  echo   未检测到前端依赖, 后台改由后端托管: http://localhost:8080/hlk/dashboard
+  echo   OK: 5100 已在运行，跳过启动
 )
 
 echo [5/6] 启动问答页面 (3000) ...
-where python >nul 2>nul
+set "CHAT_URL=http://localhost:8080/chat/index.html"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "if(Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue){ exit 0 } else { exit 1 }"
 if not errorlevel 1 (
-  start "青囊 Chat :3000" "%ROOT%启动与停止\start-chat.bat"
+  set "CHAT_URL=http://localhost:3000/index.html"
+  echo   OK: 3000 已在运行，跳过启动
 ) else (
-  echo   未检测到 Python, 问答页改由后端托管: http://localhost:8080/chat/index.html
+  where python >nul 2>nul
+  if not errorlevel 1 (
+    start "青囊 Chat :3000" "%ROOT%启动与停止\start-chat.bat"
+    set "CHAT_URL=http://localhost:3000/index.html"
+  ) else (
+    echo   未检测到 Python, 问答页改由后端托管: http://localhost:8080/chat/index.html
+  )
 )
 
 echo [6/6] 启动鲸鱼娘语音服务 (3002) ...
-start "青囊 TTS :3002" "%ROOT%启动与停止\start-tts.bat"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "if(Get-NetTCPConnection -LocalPort 3002 -State Listen -ErrorAction SilentlyContinue){ exit 0 } else { exit 1 }"
+if not errorlevel 1 (
+  echo   OK: 3002 已在运行，跳过启动
+) else (
+  where python >nul 2>nul
+  if not errorlevel 1 (
+    start "青囊 TTS :3002" "%ROOT%启动与停止\start-tts.bat"
+  ) else (
+    echo   未检测到 Python, 跳过语音播报^(不影响问答^)
+  )
+)
 
 echo.
 echo 等待服务就绪, 最长 40 秒 ...
@@ -70,7 +98,7 @@ echo.
 echo --------------------------------------------
 echo  后端 API   http://localhost:8080/api/kb/sources
 echo  管理后台   http://localhost:8080/hlk/dashboard
-echo  问答页面   http://localhost:3000/index.html
+echo  问答页面   %CHAT_URL%
 echo  语音服务   http://localhost:3002/health
 echo --------------------------------------------
 echo   若本机已装前端依赖, 后台也可用 http://localhost:5100
