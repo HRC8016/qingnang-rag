@@ -122,20 +122,13 @@ RAG项目/
 ├─ 启动与停止/                静默启动、只启动问答页、停止脚本本体
 ├─ 知识库源文档/              127 篇生成稿（高血压/糖尿病/冠心病/通用）+ 原始文档 + 生成/校验/上传脚本
 ├─ 文档资料/
-│  ├─ 验收截图/               8 类过程截图（问答/历史会话/后台/知识库/导出/修复/旧版/环境）
-│  ├─ 临时测试/               上传测试文件与旧导出，可清理
-│  ├─ 运行日志/               问答页静态服务日志
-│  └─ 整理清单_20261121.tsv   本次整理的原路径 → 新路径记录
+│  └─ 验收截图/               8 类过程截图（问答/历史会话/后台/知识库/导出/修复/旧版/环境）
 ├─ exports/                   导出 Excel 存放目录（历史导出在 历史导出/）
 ├─ backups/mysql/              MySQL 备份文件与 backup.log / restore.log
 ├─ backups/rag/                AnythingLLM 元数据库、documents、LanceDB、vector-cache 备份
 ├─ tests/                     RAG 回归用例、测试脚本与最近一次报告
 ├─ hlk-server/                Spring Boot 3.4.12 + JDK17 编译（本机用 JDK25 运行）
-│  ├─ sql/schema.sql          初始建库脚本（DROP 重建，慎用）
-│  ├─ sql/patch_v2.sql        增量补表（kb_user / kb_setting，幂等）
-│  ├─ sql/patch_v4_auth.sql   登录迁移（password_hash + admin 初始密码）
-│  ├─ sql/patch_v5_feedback.sql 问答反馈表（kb_feedback）
-│  ├─ sql/patch_v6_chat_image.sql 图片问答缩略图字段（image_data / image_name）
+│  ├─ sql/schema.sql          完整建库脚本：13 张表 + 4 个默认账号 + 系统参数（DROP 重建，慎用）
 │  └─ src/main/java/com/hlk/admin/…
 └─ hlk-admin/                 Vite + Vue3 + Element Plus 后台
    └─ start-admin-preview.bat 生产包预览（127.0.0.1:5190，自带 /api 代理）
