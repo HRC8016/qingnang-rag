@@ -46,6 +46,8 @@ ollama pull qwen2.5vl:3b                # 图片理解，可选，仅图片问�
 
 2. **填配置**：把 `config/local.env.example` 复制为 `config/local.env`，填入**自己的** MySQL 密码和 AnythingLLM API Key。
 
+   > 不用手动复制：直接双击 hlk-server/start-server.bat，脚本发现缺少 config/local.env 会自动按默认值（root / 123456）生成，并提示你改密码。
+
    - API Key 在 AnythingLLM 的 `Settings → API Keys` 里生成；
    - 密码含特殊字符时建议用引号包起来。
 

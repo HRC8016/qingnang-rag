@@ -34,6 +34,17 @@ if %JMAJOR% LSS 17 (
   exit /b 1
 )
 
+rem ---- 首次运行：自动生成 config\local.env ----
+if not exist "%~dp0..\config\local.env" (
+  if exist "%~dp0..\config\local.env.example" (
+    copy /y "%~dp0..\config\local.env.example" "%~dp0..\config\local.env" >nul 2>nul
+    echo.
+    echo [INFO] config\local.env not found, generated with default values ^(root / 123456^).
+    echo [提示] 未找到配置文件，已按默认值生成 config\local.env（root / 123456）。
+    echo        如果你的 MySQL 密码不是 123456，请修改其中的 HLK_DB_PASSWORD 后重新运行本脚本。
+    echo.
+  )
+)
 if exist "%~dp0..\config\local.env" (
   for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%~dp0..\config\local.env") do set "%%A=%%B"
 )
@@ -48,4 +59,13 @@ if not exist "target\hlk-server-1.0.0.jar" (
 echo Starting Qingnang Server on http://localhost:8080
 echo   Java: %JAVA_EXE%
 "%JAVA_EXE%" -Dfile.encoding=UTF-8 "-Dhlk.export.dir=%~dp0..\exports" "-Dhlk.ui.admin-dir=%~dp0..\hlk-admin\dist" "-Dhlk.ui.chat-dir=%~dp0.." "-Dhlk.document-root=%~dp0..\知识库源文档" -jar target\hlk-server-1.0.0.jar
+if errorlevel 1 (
+  echo.
+  echo [ERROR] Server exited unexpectedly.
+  echo [提示] 启动失败，请依次检查：
+  echo        1. MySQL 是否已启动，3306 端口是否可连；
+  echo        2. config\local.env 里的 HLK_DB_PASSWORD 是否为你 MySQL 的真实密码；
+  echo        3. 数据库 hlk_kb 是否已用 hlk-server\sql\schema.sql 建好；
+  echo        4. 8080 端口是否已被其他程序占用（例如本服务已经开着一个窗口）。
+)
 pause
