@@ -8,7 +8,20 @@ rem  in the environment before running if needed.
 rem ============================================================
 
 set "ROOT=%~dp0"
-set "MYSQL_BIN=D:\MySQL\MySQL Server 8.0\bin"
+set "MYSQL_BIN="
+if exist "%ProgramFiles%\MySQL\MySQL Server 8.0\bin\mysqldump.exe" set "MYSQL_BIN=%ProgramFiles%\MySQL\MySQL Server 8.0\bin"
+if not defined MYSQL_BIN if exist "%ProgramFiles(x86)%\MySQL\MySQL Server 8.0\bin\mysqldump.exe" set "MYSQL_BIN=%ProgramFiles(x86)%\MySQL\MySQL Server 8.0\bin"
+if not defined MYSQL_BIN if exist "D:\MySQL\MySQL Server 8.0\bin\mysqldump.exe" set "MYSQL_BIN=D:\MySQL\MySQL Server 8.0\bin"
+if not defined MYSQL_BIN if defined MYSQL_HOME if exist "%MYSQL_HOME%\bin\mysqldump.exe" set "MYSQL_BIN=%MYSQL_HOME%\bin"
+if not defined MYSQL_BIN (
+  where mysqldump >nul 2>nul
+  if not errorlevel 1 for /f "delims=" %%M in ('where mysqldump') do if not defined MYSQL_BIN set "MYSQL_BIN=%%~dpM"
+)
+if not defined MYSQL_BIN (
+  echo [ERROR] mysqldump not found. Install MySQL 8.0 or set MYSQL_BIN to the MySQL bin directory.
+  echo [错误] 未找到 mysqldump，请安装 MySQL 8.0，或设置环境变量 MYSQL_BIN 指向 MySQL 的 bin 目录。
+  exit /b 1
+)
 if not defined DB_HOST set "DB_HOST=127.0.0.1"
 if not defined DB_PORT set "DB_PORT=3306"
 if not defined DB_NAME set "DB_NAME=hlk_kb"

@@ -1,5 +1,5 @@
 import pathlib, hashlib, re
-root = pathlib.Path(r'D:\OneDrive\桌面\RAG项目\知识库源文档')
+root = pathlib.Path(__file__).resolve().parent
 files = [p for d in ['高血压', '糖尿病', '冠心病', '通用'] for p in (root / d).glob('*.txt')]
 print('total', len(files))
 print('unique names', len(set(p.name for p in files)))

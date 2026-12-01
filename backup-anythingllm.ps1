@@ -6,7 +6,7 @@
 # ============================================================
 $ErrorActionPreference = 'Stop'
 
-$source = 'C:\Users\HRC\AppData\Roaming\anythingllm-desktop\storage'
+$source = Join-Path $env:APPDATA 'anythingllm-desktop\storage'
 $backupRoot = Join-Path $PSScriptRoot 'backups\rag'
 $logFile = Join-Path $backupRoot 'backup.log'
 $retentionDays = 14

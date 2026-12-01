@@ -54,18 +54,21 @@ ollama pull qwen2.5vl:3b                # 图片理解，可选，仅图片问�
 
 4. **建知识库**：打开 AnythingLLM，新建工作区（建议按 我的工作区 / 高血压 / 糖尿病 / 冠心病 分四个），把 `知识库源文档/` 下的 127 篇文档上传并向量化。**跳过这步，问答能启动但答不出内容。**
 
-5. **启动**：双击 `start-all.bat`，会拉起后端、后台、问答页、语音四个窗口。
+5. **启动**：双击 `start-all.bat`。后端 jar 已随仓库提供，**不需要装 Maven 或 Node**。
 
    - 问答页 http://localhost:3000/index.html
-   - 后台 http://localhost:5100/hlk/dashboard
+   - 后台 http://localhost:8080/hlk/dashboard（由后端直接托管，无需 Node）
    - 后端接口 http://localhost:8080/api/kb
+   - 如果本机装了前端依赖，后台也支持 http://localhost:5100/hlk/dashboard
 
 6. **停止**：双击 `stop-all.bat`，释放 8080 / 5100 / 3000 / 3002 端口。
 
 ### 三、常见问题
 
 - **端口被占用**：8080、5100、3000、3002 任一被占都会起不来，先关掉冲突程序，或改 `config/local.env` 里的端口。
-- **后台打不开、问答页正常**：`hlk-admin/dist` 已随仓库提供，不装 Node 也能预览；要改前端源码才需要 `cd hlk-admin && npm install && npm run dev`。
+- **后台打不开、问答页正常**：`hlk-admin/dist` 已随仓库提供，直接访问 http://localhost:8080/hlk/dashboard 即可，不需要 Node；要改前端源码才需要 `cd hlk-admin && npm install && npm run dev`。
+- **提示「未找到 Java」**：安装 JDK 17+ 并设置 `JAVA_HOME`，或把 `java` 加入 PATH。启动脚本会自动查找，不用改任何文件。
+- **不需要 Maven**：`hlk-server/target/hlk-server-1.0.0.jar` 已随仓库提供，克隆下来直接能启动；只有改后端源码才需要 `mvn -DskipTests package` 重新打包。
 - **问答提示知识库连接失败**：检查 AnythingLLM 是否已启动、API Key 是否正确、工作区名称与 `config/local.env` 是否一致。
 - **图片问答提示模型未安装**：执行 `ollama pull qwen2.5vl:3b`。
 - **首次回答很慢**：模型首次加载需要几十秒，属正常现象。

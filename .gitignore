@@ -28,8 +28,14 @@ backend.err.log
 vision-parts/
 tts-cache/
 
+# ========== 本机路径记录（不同电脑路径不同，不能提交）==========
+hlk-server/java_home.txt
+hlk-admin/node_dir.txt
+
 # ========== 构建产物与依赖 ==========
-hlk-server/target/
+# target 只提交可运行的 jar，其余编译中间产物忽略
+hlk-server/target/*
+!hlk-server/target/hlk-server-1.0.0.jar
 hlk-admin/node_modules/
 hlk-admin/.vite/
 

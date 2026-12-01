@@ -33,7 +33,8 @@ hlk:
   vision:
     model: ${HLK_VISION_MODEL:qwen2.5vl:7b}
     fallback-model: ${HLK_VISION_FALLBACK_MODEL:qwen2.5vl:3b}
-  document-root: ${HLK_DOC_ROOT:D:/OneDrive/桌面/RAG项目/知识库源文档}
+  # 默认取启动目录下的「知识库源文档」；启动脚本会传入绝对路径覆盖
+  document-root: ${HLK_DOC_ROOT:知识库源文档}
   ui:
     # 一键部署包会传入这两个目录；开发模式留空
     admin-dir: ${HLK_UI_ADMIN_DIR:}

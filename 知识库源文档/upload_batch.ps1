@@ -1,6 +1,6 @@
-# 批量上传 124 篇中医慢病知识文档到 AnythingLLM，并写入后台台账
+﻿# 批量上传 124 篇中医慢病知识文档到 AnythingLLM，并写入后台台账
 $ErrorActionPreference = "Continue"
-$root = "D:\OneDrive\桌面\RAG项目\知识库源文档"
+$root = $PSScriptRoot
 $log  = Join-Path $root "upload_log.txt"
 $map = [ordered]@{ "高血压" = 2; "糖尿病" = 3; "冠心病" = 4; "通用" = 1 }
 $skip = @("高血压中医病名源流与病位认识.txt")
