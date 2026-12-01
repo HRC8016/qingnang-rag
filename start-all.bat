@@ -47,18 +47,23 @@ if exist "%ROOT%hlk-admin\node_modules\vite\bin\vite.js" (
 )
 
 echo [5/6] 启动问答页面 (3000) ...
-start "青囊 Chat :3000" "%ROOT%启动与停止\start-chat.bat"
+where python >nul 2>nul
+if not errorlevel 1 (
+  start "青囊 Chat :3000" "%ROOT%启动与停止\start-chat.bat"
+) else (
+  echo   未检测到 Python, 问答页改由后端托管: http://localhost:8080/chat/index.html
+)
 
 echo [6/6] 启动鲸鱼娘语音服务 (3002) ...
 start "青囊 TTS :3002" "%ROOT%启动与停止\start-tts.bat"
 
 echo.
 echo 等待服务就绪, 最长 40 秒 ...
-"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "$ports=8080,3000,3002; for($i=0;$i -lt 40;$i++){ $ok=0; foreach($p in $ports){ if(Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue){ $ok++ } }; if($ok -eq 3){ exit 0 }; Start-Sleep -Seconds 1 }; exit 1"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "$ports=8080; for($i=0;$i -lt 40;$i++){ $ok=0; foreach($p in $ports){ if(Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue){ $ok++ } }; if($ok -eq 1){ exit 0 }; Start-Sleep -Seconds 1 }; exit 1"
 if errorlevel 1 (
   echo   启动超时: 请查看各个服务窗口是否报错, 然后重新双击 start-all.bat.
 ) else (
-  echo   核心服务已启动: 8080 / 3000 / 3002
+  echo   后端已启动: 8080
 )
 
 echo.

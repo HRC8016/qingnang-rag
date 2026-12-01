@@ -23,6 +23,7 @@
 | Ollama | 最新版 | 本地大模型推理 |
 | AnythingLLM | 桌面版 | 知识库管理与向量检索（LanceDB） |
 | Node.js | 18+（可选） | 仅修改前端源码时需要 |
+| Python | 3.9+（可选） | 问答页静态服务与语音播报；不装则由后端托管 |
 
 Ollama 需要拉取以下模型（首次下载较慢）：
 
@@ -48,11 +49,26 @@ ollama pull qwen2.5vl:3b                # 图片理解，可选，仅图片问�
    - API Key 在 AnythingLLM 的 `Settings → API Keys` 里生成；
    - 密码含特殊字符时建议用引号包起来。
 
-3. **建数据库**：执行 `hlk-server/sql/schema.sql`。
+3. **建数据库（只需执行一次）**：执行 `hlk-server/sql/schema.sql`，会自动创建 `hlk_kb` 库、13 张表和默认账号。
+
+   ```powershell
+   mysql -uroot -p < hlk-server\sql\schema.sql
+   ```
+
+   也可以用 Navicat 等工具直接运行这个 sql 文件。
 
    > 该脚本是 **DROP 重建**，本机已有同名库 `hlk_kb` 会被清空，执行前请确认。
+   > 默认账号 `admin`，密码 `123456`（doctor01 / nurse01 密码相同）。
 
-4. **建知识库**：打开 AnythingLLM，新建工作区（建议按 我的工作区 / 高血压 / 糖尿病 / 冠心病 分四个），把 `知识库源文档/` 下的 127 篇文档上传并向量化。**跳过这步，问答能启动但答不出内容。**
+4. **建知识库（关键）**：
+
+   - 先启动 AnythingLLM 桌面版；
+   - 打开后台 `http://localhost:8080/hlk/dashboard`，用 `admin / 123456` 登录；
+   - 进「知识源管理」，**删掉 4 条示例知识源，点「新增知识源」重新创建**（我的工作区 / 高血压 / 糖尿病 / 冠心病）。新增时会在**你自己的** AnythingLLM 里真实创建工作区，并把工作区 ID 写回台账；
+   - 再进「知识库管理」上传 `知识库源文档/` 下的 txt 文件。
+
+   > 示例数据里的工作区 ID 属于开发机，不重建就直接同步或问答会提示「工作区不存在」。
+   > 跳过整步，问答页能打开但答不出内容。
 
 5. **启动**：双击 `start-all.bat`。后端 jar 已随仓库提供，**不需要装 Maven 或 Node**。
 
@@ -69,7 +85,9 @@ ollama pull qwen2.5vl:3b                # 图片理解，可选，仅图片问�
 - **后台打不开、问答页正常**：`hlk-admin/dist` 已随仓库提供，直接访问 http://localhost:8080/hlk/dashboard 即可，不需要 Node；要改前端源码才需要 `cd hlk-admin && npm install && npm run dev`。
 - **提示「未找到 Java」**：安装 JDK 17+ 并设置 `JAVA_HOME`，或把 `java` 加入 PATH。启动脚本会自动查找，不用改任何文件。
 - **不需要 Maven**：`hlk-server/target/hlk-server-1.0.0.jar` 已随仓库提供，克隆下来直接能启动；只有改后端源码才需要 `mvn -DskipTests package` 重新打包。
-- **问答提示知识库连接失败**：检查 AnythingLLM 是否已启动、API Key 是否正确、工作区名称与 `config/local.env` 是否一致。
+- **问答提示「工作区不存在」或同步失败**：台账里的工作区 ID 不是你本机的。按第 4 步在「知识源管理」重新创建知识源即可。
+- **问答提示知识库连接失败**：检查 AnythingLLM 是否已启动、API Key 是否正确。
+- **没装 Python**：问答页会自动改由后端托管，访问 http://localhost:8080/chat/index.html；语音播报需要 Python + `edge-tts`，属可选功能。
 - **图片问答提示模型未安装**：执行 `ollama pull qwen2.5vl:3b`。
 - **首次回答很慢**：模型首次加载需要几十秒，属正常现象。
 
@@ -128,17 +146,17 @@ RAG项目/
 | AnythingLLM | http://localhost:3001 | API Base `/api/v1`，Key 放在 `config/local.env`，由后端读取 |
 | Ollama | http://localhost:11434 | chat: qwen2.5:7b；embed: qllama/bge-small-zh-v1.5（512 维，中文向）；vision: qwen2.5vl:3b（图片理解） |
 | Spring Boot | http://localhost:8080/api/kb | 业务接口 |
-| Vue 后台 | http://localhost:5100/hlk/dashboard | Vite dev server |
-| 问答页 | http://localhost:3000/index.html | 静态文件服务 |
-| 鲸鱼娘语音 | http://localhost:3002/health | 本地 TTS 代理，默认 Edge 小伊音色 |
+| Vue 后台 | http://localhost:8080/hlk/dashboard | 生产模式由后端托管 dist；装了前端依赖时也可用 5100 的 Vite dev server |
+| 问答页 | http://localhost:8080/chat/index.html | 也支持 Python 静态服务 http://localhost:3000/index.html |
+| 鲸鱼娘语音 | http://localhost:3002/health | 本地 TTS 代理，默认 Edge 小伊音色（需 Python + edge-tts） |
 
-MySQL：`hlk_kb` 库，10 张表（kb_source / kb_document / kb_sync_log / kb_tag / kb_device_model / kb_user / kb_setting / kb_chat_session / kb_chat_message / kb_feedback）。
+MySQL：`hlk_kb` 库，13 张表（kb_source / kb_document / kb_sync_log / kb_tag / kb_device_model / kb_user / kb_setting / kb_chat_session / kb_chat_message / kb_feedback / kb_graph_node / kb_graph_edge / kb_graph_meta）。
 
 ## 三、启动与停止
 
 1. 先打开 AnythingLLM 桌面版（3001）；Ollama（11434）未启动时，`start-all.bat` 会尝试自动拉起，失败后再手动运行 `ollama serve`。
 2. 双击 `start-all.bat`，等 15–30 秒左右，四个窗口分别输出青囊 Server / VITE / Serving HTTP / TTS 就绪。
-3. 浏览器打开 http://localhost:3000/index.html 问答，后台 http://localhost:5100/hlk/dashboard。
+3. 浏览器打开 http://localhost:8080/chat/index.html 问答（装了 Python 也可用 3000），后台 http://localhost:8080/hlk/dashboard。
 4. 结束时双击 `stop-all.bat`（或运行 `启动与停止\stop-all.ps1`），会一并停止 3002 语音服务。
 
 > 图片问答首次使用前，需要安装本地视觉模型：`ollama pull qwen2.5vl:3b`（8GB 显存推荐）或 `ollama pull qwen2.5vl:7b`（更准但更吃显存）。后端默认优先 `qwen2.5vl:7b`，找不到时自动使用 `qwen2.5vl:3b`；可用环境变量 `HLK_VISION_MODEL` / `HLK_VISION_FALLBACK_MODEL` 调整。8GB 显存务必设置 `OLLAMA_MAX_LOADED_MODELS=1`，否则视觉模型和文字模型同时驻留会把显存挤爆，导致视觉模型输出一串 `@` 的退化结果。
@@ -151,7 +169,7 @@ MySQL：`hlk_kb` 库，10 张表（kb_source / kb_document / kb_sync_log / kb_ta
 
 ## 三·一、后台登录
 
-- 地址：http://localhost:5100/login
+- 地址：http://localhost:8080/hlk/dashboard（会跳到 `/login`）
 - 默认账号（统一密码 `123456`，仅本地演示用）：
   - `admin` / `123456`：超级管理员，可管理账号、参数、同步日志和全部知识库功能
   - `doctor01` / `123456`：知识库管理员，可管理知识库，不能进入系统管理

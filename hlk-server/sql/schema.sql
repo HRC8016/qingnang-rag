@@ -102,3 +102,106 @@ INSERT INTO kb_tag (name, color) VALUES
 INSERT INTO kb_sync_log (document_id, action, result, message) VALUES
 (1,'SYNC','SUCCESS','初始化同步成功'),
 (24,'SYNC','FAIL','文件解析失败：编码异常');
+-- ================= 后台账号（登录必需，原 patch_v2 + patch_v4）=================
+CREATE TABLE kb_user (
+  id            INT AUTO_INCREMENT PRIMARY KEY,
+  username      VARCHAR(50)  NOT NULL UNIQUE COMMENT '登录账号',
+  real_name     VARCHAR(50)  NOT NULL COMMENT '姓名',
+  role          VARCHAR(30)  NOT NULL COMMENT '角色',
+  status        VARCHAR(10)  NOT NULL DEFAULT '启用' COMMENT '启用/停用',
+  password_hash VARCHAR(256) NULL COMMENT 'PBKDF2 密码哈希（后台登录）',
+  last_login    DATETIME     NULL COMMENT '最近登录',
+  created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='后台账号';
+
+-- 默认账号 / 默认密码见 README：admin / 123456
+INSERT INTO kb_user (id, username, real_name, role, status, password_hash, last_login, created_at) VALUES
+  (1, 'admin',    '青囊管理员', '超级管理员',   '启用', 'pbkdf2_sha256$120000$Jpb16TstFYtesldVNpcp4A==$yF9Kofw1nf2zy8+agb67hpJH+swX/Uk6x9Gj6VgZjUo=', '2026-11-20 09:12:00', '2026-11-19 22:20:00'),
+  (2, 'doctor01', '王中医',     '知识库管理员', '启用', 'pbkdf2_sha256$120000$Jpb16TstFYtesldVNpcp4A==$yF9Kofw1nf2zy8+agb67hpJH+swX/Uk6x9Gj6VgZjUo=', '2026-11-20 08:46:00', '2026-11-19 22:21:00'),
+  (3, 'nurse01',  '李护士',     '只读用户',     '启用', 'pbkdf2_sha256$120000$Jpb16TstFYtesldVNpcp4A==$yF9Kofw1nf2zy8+agb67hpJH+swX/Uk6x9Gj6VgZjUo=', '2026-11-19 17:30:00', '2026-11-19 22:22:00'),
+  (4, 'guest',    '演示访客',   '只读用户',     '停用', 'pbkdf2_sha256$120000$Jpb16TstFYtesldVNpcp4A==$yF9Kofw1nf2zy8+agb67hpJH+swX/Uk6x9Gj6VgZjUo=', NULL, '2026-11-19 22:23:00');
+
+-- ================= 系统参数（原 patch_v2）=================
+CREATE TABLE kb_setting (
+  k      VARCHAR(64)  PRIMARY KEY COMMENT '参数键',
+  v      VARCHAR(255) NOT NULL    COMMENT '参数值',
+  remark VARCHAR(255) NULL        COMMENT '说明'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统参数';
+
+INSERT INTO kb_setting (k, v, remark) VALUES
+  ('chunk_size',      '1024',             '文档分片长度（字符）'),
+  ('top_n',           '6',                '检索返回条数'),
+  ('score_threshold', '0.30',             '相似度阈值'),
+  ('temperature',     '0.30',             '生成温度'),
+  ('chat_model',      'qwen2.5:7b',       '对话生成模型'),
+  ('embed_model',     'qllama/bge-small-zh-v1.5', '向量化模型');
+
+-- ================= 问答历史（原 patch_v3 + patch_v6）=================
+CREATE TABLE kb_chat_session (
+  id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+  title      VARCHAR(200) NOT NULL DEFAULT '新对话' COMMENT '会话标题（默认取首个问题）',
+  msg_count  INT NOT NULL DEFAULT 0 COMMENT '消息条数',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_updated (updated_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='问答历史会话';
+
+CREATE TABLE kb_chat_message (
+  id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+  session_id  BIGINT NOT NULL,
+  role        VARCHAR(12) NOT NULL COMMENT 'user / assistant',
+  content     MEDIUMTEXT NOT NULL,
+  image_data  MEDIUMTEXT NULL COMMENT '用户上传图片的压缩缩略图 dataURL',
+  image_name  VARCHAR(160) NULL COMMENT '用户上传图片的原始文件名',
+  sources     MEDIUMTEXT NULL COMMENT '引用来源 JSON',
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_session (session_id, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='问答消息';
+
+-- ================= 问答反馈（原 patch_v5）=================
+CREATE TABLE kb_feedback (
+  id            BIGINT AUTO_INCREMENT PRIMARY KEY,
+  session_id    BIGINT NULL COMMENT '关联会话 id，可为空',
+  question      TEXT NOT NULL COMMENT '用户问题',
+  answer        MEDIUMTEXT NULL COMMENT '当时的回答',
+  rating        VARCHAR(16) NOT NULL COMMENT 'helpful / not_helpful',
+  reason        VARCHAR(500) NULL COMMENT '未解决原因或补充说明',
+  sources_json  MEDIUMTEXT NULL COMMENT '当次引用的来源 JSON',
+  status        VARCHAR(16) NOT NULL DEFAULT '待处理' COMMENT '待处理 / 已处理',
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  handled_at    DATETIME NULL,
+  INDEX idx_feedback_status (status),
+  INDEX idx_feedback_rating (rating),
+  INDEX idx_feedback_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='问答反馈';
+
+-- ================= 知识图谱（原 patch_v7）=================
+CREATE TABLE kb_graph_node (
+  id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+  name        VARCHAR(128) NOT NULL COMMENT '节点名称',
+  category    VARCHAR(32)  NOT NULL COMMENT '疾病/证型/症状/方剂/中药/食物/穴位/治法',
+  description VARCHAR(1000) DEFAULT NULL COMMENT '节点描述（来自文档概述或规则生成）',
+  doc_title   VARCHAR(255) DEFAULT NULL COMMENT '首个来源文档',
+  workspace   VARCHAR(64)  DEFAULT NULL COMMENT '来源知识库',
+  weight      INT          DEFAULT 1 COMMENT '出现次数/重要度',
+  created_at  DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_node_name_cat (name, category)
+) ENGINE=InnoDB COMMENT='图谱节点';
+
+CREATE TABLE kb_graph_edge (
+  id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+  source_id  BIGINT       NOT NULL,
+  target_id  BIGINT       NOT NULL,
+  relation   VARCHAR(32)  NOT NULL COMMENT '关系类型',
+  doc_title  VARCHAR(255) DEFAULT NULL COMMENT '来源文档',
+  weight     INT          DEFAULT 1,
+  created_at DATETIME     DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_edge_src (source_id),
+  KEY idx_edge_dst (target_id),
+  UNIQUE KEY uk_edge (source_id, target_id, relation)
+) ENGINE=InnoDB COMMENT='图谱关系';
+
+CREATE TABLE kb_graph_meta (
+  k VARCHAR(64) PRIMARY KEY,
+  v TEXT
+) ENGINE=InnoDB COMMENT='图谱构建元信息';

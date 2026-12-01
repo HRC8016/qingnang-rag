@@ -22,7 +22,7 @@ public class SpaController {
     @Value("${hlk.ui.admin-dir:}")
     private String adminDir;
 
-    @GetMapping({"/", "/hlk", "/hlk/**"})
+    @GetMapping({"/", "/login", "/hlk", "/hlk/**"})
     public ResponseEntity<Resource> adminIndex() {
         if (adminDir == null || adminDir.isBlank()) {
             return ResponseEntity.notFound().build();
